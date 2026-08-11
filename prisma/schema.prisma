@@ -1,0 +1,1623 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+}
+
+enum OrganizationStatus {
+  REGISTERED
+  PENDING_REVIEW
+  APPROVED
+  ACTIVE
+  SUSPENDED
+  DEACTIVATED
+  REJECTED
+}
+enum VerificationReviewStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+enum MembershipRole {
+  PLATFORM_ADMIN
+  CLUB_ADMIN
+  TREASURER
+  PRESIDENT
+  SECRETARY
+  FACULTY_COORDINATOR
+  MEMBER
+}
+enum MembershipStatus {
+  INVITED
+  ACTIVE
+  SUSPENDED
+  REMOVED
+}
+enum TransactionType {
+  INCOME
+  EXPENSE
+  TRANSFER
+  ADJUSTMENT
+  REVERSAL
+  REIMBURSEMENT_PAYMENT
+  SPONSORSHIP_RECEIPT
+  MEMBERSHIP_COLLECTION
+  PRIZE_DISBURSEMENT
+  VENDOR_PAYMENT
+  TRAVEL_ADVANCE
+  TRAVEL_SETTLEMENT
+  CASH_WITHDRAWAL
+  CASH_DEPOSIT
+  REFUND
+}
+enum TransactionStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  PAID
+  RECONCILED
+  REJECTED
+  CANCELLED
+  REVERSED
+}
+enum ApprovalAction {
+  APPROVED
+  REJECTED
+  REQUEST_CHANGES
+}
+enum BudgetScope {
+  ANNUAL
+  SEMESTER
+  EVENT
+  CUSTOM
+}
+enum BudgetStatus {
+  ACTIVE
+  CLOSED
+  ARCHIVED
+}
+enum EventStatus {
+  PLANNING
+  APPROVED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+enum ReimbursementStatus {
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  PAID
+  RECONCILED
+}
+enum SponsorshipStatus {
+  PROSPECT
+  NEGOTIATION
+  COMMITTED
+  PARTIAL
+  RECEIVED
+  CLOSED
+}
+enum DocumentType {
+  VERIFICATION
+  RECEIPT
+  INVOICE
+  CONTRACT
+  REPORT
+  SPONSORSHIP
+  GENERAL
+}
+enum AuditResource {
+  ORGANIZATION
+  MEMBER
+  TRANSACTION
+  BUDGET
+  EVENT
+  REIMBURSEMENT
+  SPONSORSHIP
+  DOCUMENT
+  ROLE
+  SECURITY
+  SYSTEM
+}
+enum NotificationType {
+  APPROVAL
+  REIMBURSEMENT
+  BUDGET
+  SPONSORSHIP
+  EVENT
+  SECURITY
+  SYSTEM
+  REPORT
+  INVITATION
+  MEMBER
+  DOCUMENT
+}
+enum EmailStatus {
+  QUEUED
+  PROCESSING
+  SENT
+  FAILED
+  RETRYING
+  DEAD
+  DELIVERED
+}
+enum TreasuryAccountType {
+  BANK_ACCOUNT
+  CASH
+  WALLET
+  OTHER
+}
+enum LedgerEntryType {
+  DEBIT
+  CREDIT
+}
+enum AlertType {
+  APPROACHING_LIMIT
+  OVER_BUDGET
+  LOW_BALANCE
+}
+enum InstallmentStatus {
+  PENDING
+  RECEIVED
+  OVERDUE
+}
+enum DocumentAccessAction {
+  UPLOAD
+  VIEW
+  DOWNLOAD
+  SHARE
+  EXPORT
+  DELETE
+  RESTORE
+}
+enum SecurityEventType {
+  SIGN_IN
+  SIGN_OUT
+  FAILED_LOGIN
+  NEW_DEVICE
+  MFA_ENABLED
+  MFA_DISABLED
+  PASSWORD_CHANGED
+  ROLE_CHANGED
+  ORGANIZATION_SWITCH
+  PERMISSION_DENIED
+  EXPORT_CREATED
+  CSRF_FAILURE
+  SUSPICIOUS_ACTIVITY
+}
+enum SecuritySeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+enum ReportType {
+  CASH_FLOW
+  BUDGET_UTILIZATION
+  TRANSACTION_REGISTER
+  AUDIT_TRAIL
+  EVENT_SETTLEMENT
+  MONTHLY_CLOSE
+}
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  EXPIRED
+  REVOKED
+}
+enum MfaFactorType {
+  TOTP
+  BACKUP_CODE
+}
+enum SessionEventType {
+  CREATED
+  ENDED
+  REVOKED
+  EXPIRED
+}
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  PUSH
+}
+enum AlertSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+enum ReportScheduleFrequency {
+  DAILY
+  WEEKLY
+  MONTHLY
+  SEMESTER
+  ANNUAL
+}
+enum ReportExportFormat {
+  PDF
+  CSV
+  XLSX
+}
+enum NotificationFrequency {
+  IMMEDIATE
+  HOURLY
+  DAILY
+  WEEKLY
+}
+enum DocumentStatus {
+  UPLOADING
+  SCANNING
+  APPROVED
+  QUARANTINED
+  REJECTED
+  ARCHIVED
+  DELETED
+}
+enum JobStatus {
+  QUEUED
+  PROCESSING
+  SUCCEEDED
+  FAILED
+  RETRYING
+  DEAD
+  CANCELLED
+}
+enum JobPriority {
+  LOW
+  NORMAL
+  HIGH
+  CRITICAL
+}
+enum JobType {
+  EMAIL
+  NOTIFICATION
+  REPORT
+  PDF
+  EXCEL
+  OCR
+  WATERMARK
+  VIRUS_SCAN
+  SNAPSHOT
+  SCHEDULED_REPORT
+  REMINDER
+  WEBHOOK
+  INTEGRATION_SYNC
+  AI_ANALYSIS
+  CLEANUP
+}
+enum WebhookDeliveryStatus {
+  QUEUED
+  DELIVERED
+  RETRYING
+  FAILED
+  DISABLED
+}
+enum IntegrationProvider {
+  GOOGLE_DRIVE
+  GOOGLE_SHEETS
+  SLACK
+  DISCORD
+  MICROSOFT_TEAMS
+  RESEND
+  BANK_API
+  ACCOUNTING_API
+  PAYMENT_GATEWAY
+}
+enum IntegrationStatus {
+  CONNECTING
+  CONNECTED
+  ERROR
+  DISABLED
+}
+enum IncidentStatus {
+  OPEN
+  INVESTIGATING
+  CONTAINED
+  RESOLVED
+  CLOSED
+}
+enum BackupStatus {
+  RUNNING
+  COMPLETED
+  VERIFIED
+  FAILED
+  RESTORED
+}
+
+model Organization {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  name                  String
+  slug                  String                   @unique
+  institution           String
+  department            String?
+  category              String?
+  establishedYear       Int?
+  description           String?
+  contactEmail          String
+  contactPhone          String?
+  website               String?
+  logoUrl               String?
+  status                OrganizationStatus      @default(REGISTERED)
+  verificationStatus    VerificationReviewStatus @default(PENDING)
+  approvalThreshold1    Decimal                  @default(10000) @db.Decimal(14, 2)
+  approvalThreshold2    Decimal                  @default(50000) @db.Decimal(14, 2)
+  currency              String                   @default("INR") @db.VarChar(3)
+  timezone              String                   @default("Asia/Kolkata")
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+  deletedAt             DateTime?
+  settings              OrganizationSettings?
+  memberships           Membership[]             @relation("OrganizationMemberships")
+  invitations           Invitation[]             @relation("OrganizationInvitations")
+  roles                 Role[]                   @relation("OrganizationRoles")
+  verifications         OrganizationVerification[]
+  treasuryAccounts      TreasuryAccount[]        @relation("OrganizationTreasuryAccounts")
+  transactions          Transaction[]            @relation("OrganizationTransactions")
+  transactionAttachments TransactionAttachment[] @relation("OrganizationTransactionAttachments")
+  transactionApprovals  TransactionApproval[]    @relation("OrganizationTransactionApprovals")
+  transactionReversals  TransactionReversal[]    @relation("OrganizationTransactionReversals")
+  ledgerEntries         LedgerEntry[]            @relation("OrganizationLedgerEntries")
+  balanceSnapshots      LedgerBalanceSnapshot[]  @relation("OrganizationBalanceSnapshots")
+  approvalPolicies      ApprovalPolicy[]         @relation("OrganizationApprovalPolicies")
+  approvalThresholds    ApprovalThreshold[]      @relation("OrganizationApprovalThresholds")
+  budgets               Budget[]                 @relation("OrganizationBudgets")
+  budgetCategories      BudgetCategory[]         @relation("OrganizationBudgetCategories")
+  budgetAdjustments     BudgetAdjustment[]       @relation("OrganizationBudgetAdjustments")
+  budgetAlerts          BudgetAlert[]            @relation("OrganizationBudgetAlerts")
+  events                Event[]                  @relation("OrganizationEvents")
+  eventSummaries        EventFinancialSummary[]  @relation("OrganizationEventSummaries")
+  reimbursements        Reimbursement[]          @relation("OrganizationReimbursements")
+  reimbursementReceipts ReimbursementReceipt[]   @relation("OrganizationReimbursementReceipts")
+  sponsors              Sponsor[]                @relation("OrganizationSponsors")
+  sponsorships          Sponsorship[]            @relation("OrganizationSponsorships")
+  sponsorshipInstallments SponsorshipInstallment[] @relation("OrganizationSponsorshipInstallments")
+  documents             Document[]               @relation("OrganizationDocuments")
+  documentAccessLogs    DocumentAccessLog[]      @relation("OrganizationDocumentAccessLogs")
+  reports               Report[]                 @relation("OrganizationReports")
+  reportExports         ReportExport[]           @relation("OrganizationReportExports")
+  auditLogs             AuditLog[]               @relation("OrganizationAuditLogs")
+  securityEvents        SecurityEvent[]          @relation("OrganizationSecurityEvents")
+  notifications         Notification[]           @relation("OrganizationNotifications")
+  emailQueue            EmailQueue[]             @relation("OrganizationEmailQueue")
+  monthlySnapshots      MonthlyFinancialSnapshot[] @relation("OrganizationMonthlySnapshots")
+  categoryAnalytics     CategoryAnalytics[]      @relation("OrganizationCategoryAnalytics")
+  dashboardSnapshots    DashboardSnapshot[]      @relation("OrganizationDashboardSnapshots")
+  reportTemplates       ReportTemplate[]         @relation("OrganizationReportTemplates")
+  scheduledReports      ScheduledReport[]        @relation("OrganizationScheduledReports")
+  sessions              SessionRecord[]          @relation("OrganizationSessions")
+  devices               Device[]                 @relation("OrganizationDevices")
+  loginHistory          LoginHistory[]           @relation("OrganizationLoginHistory")
+  notificationPreferences NotificationPreference[] @relation("OrganizationNotificationPreferences")
+  activityEvents        ActivityEvent[]          @relation("OrganizationActivityEvents")
+  governanceAlerts      GovernanceAlert[]        @relation("OrganizationGovernanceAlerts")
+  documentFolders       DocumentFolder[]         @relation("OrganizationDocumentFolders")
+  documentVersions      DocumentVersion[]        @relation("OrganizationDocumentVersions")
+  jobs                  Job[]                    @relation("OrganizationJobs")
+  schedulerRuns         SchedulerRun[]           @relation("OrganizationSchedulerRuns")
+  webhookEndpoints      WebhookEndpoint[]        @relation("OrganizationWebhookEndpoints")
+  webhookDeliveries     WebhookDelivery[]        @relation("OrganizationWebhookDeliveries")
+  integrations          IntegrationConnection[] @relation("OrganizationIntegrations")
+  securityIncidents     SecurityIncident[]       @relation("OrganizationSecurityIncidents")
+  aiInsights            AIInsight[]              @relation("OrganizationAIInsights")
+  featureSnapshots      FeatureSnapshot[]        @relation("OrganizationFeatureSnapshots")
+
+  @@index([institution])
+  @@index([status])
+  @@index([verificationStatus])
+  @@map("organizations")
+}
+
+model OrganizationSettings {
+  id                         String       @id @default(uuid()) @db.Uuid
+  organizationId             String       @unique @db.Uuid
+  allowMemberExpenseSubmission Boolean    @default(true)
+  allowMemberViewTransactions Boolean    @default(false)
+  requireFacultyApproval     Boolean      @default(false)
+  enableMFA                  Boolean      @default(true)
+  budgetAlertThreshold       Int          @default(80)
+  autoLockMinutes            Int          @default(15)
+  exportRequiresReason       Boolean      @default(true)
+  createdAt                  DateTime     @default(now())
+  updatedAt                  DateTime     @updatedAt
+  organization               Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@map("organization_settings")
+}
+
+model OrganizationVerification {
+  id              String                   @id @default(uuid()) @db.Uuid
+  organizationId  String                   @db.Uuid
+  documentType    DocumentType
+  documentUrl     String
+  documentHash    String
+  submittedBy     String                   @db.Uuid
+  submittedAt     DateTime                 @default(now())
+  reviewedBy      String?                  @db.Uuid
+  reviewedAt      DateTime?
+  status          VerificationReviewStatus @default(PENDING)
+  rejectionReason String?
+  createdAt       DateTime                 @default(now())
+  updatedAt       DateTime                 @updatedAt
+  organization    Organization             @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  submitter       User                     @relation("VerificationSubmitter", fields: [submittedBy], references: [id], onDelete: Restrict)
+  reviewer        User?                    @relation("VerificationReviewer", fields: [reviewedBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status])
+  @@map("organization_verifications")
+}
+
+model User {
+  id                    String                   @id @default(uuid()) @db.Uuid
+  clerkId               String                   @unique
+  email                 String                   @unique
+  name                  String
+  avatarUrl             String?
+  phone                 String?
+  isActive              Boolean                  @default(true)
+  lastLoginAt           DateTime?
+  createdAt             DateTime                 @default(now())
+  updatedAt             DateTime                 @updatedAt
+  deletedAt             DateTime?
+  memberships           Membership[]             @relation("UserMemberships")
+  invitationsSent       Invitation[]             @relation("InvitationInviter")
+  createdTransactions   Transaction[]            @relation("TransactionCreator")
+  submittedTransactions Transaction[]            @relation("TransactionSubmitter")
+  approvedTransactions  Transaction[]            @relation("TransactionApprover")
+  reconciledTransactions Transaction[]           @relation("TransactionReconciler")
+  transactionAttachments TransactionAttachment[] @relation("AttachmentUploader")
+  transactionApprovals  TransactionApproval[]    @relation("TransactionApprovalsByUser")
+  reversalTransactions  TransactionReversal[]    @relation("ReversalCreator")
+  createdBudgets        Budget[]                 @relation("BudgetCreator")
+  budgetAdjustments     BudgetAdjustment[]       @relation("BudgetAdjustmentApprover")
+  createdEvents         Event[]                  @relation("EventCreator")
+  reimbursementReceipts ReimbursementReceipt[]   @relation("ReimbursementReceiptUploader")
+  uploadedDocuments     Document[]               @relation("DocumentUploader")
+  documentAccessLogs    DocumentAccessLog[]      @relation("DocumentAccessUser")
+  generatedReports      Report[]                 @relation("ReportGenerator")
+  reportExports         ReportExport[]           @relation("ReportExporter")
+  reportTemplates       ReportTemplate[]         @relation("ReportTemplateCreator")
+  scheduledReports      ScheduledReport[]        @relation("ScheduledReportCreator")
+  auditLogs             AuditLog[]               @relation("AuditActor")
+  securityEvents        SecurityEvent[]          @relation("UserSecurityEvents")
+  notifications         Notification[]           @relation("UserNotifications")
+  emailQueue            EmailQueue[]             @relation("UserEmailQueue")
+  sessions              SessionRecord[]          @relation("UserSessions")
+  devices               Device[]                 @relation("UserDevices")
+  mfaFactors            MfaFactor[]              @relation("UserMfaFactors")
+  loginHistory          LoginHistory[]           @relation("UserLoginHistory")
+  notificationPreferences NotificationPreference[] @relation("UserNotificationPreferences")
+  activityEvents        ActivityEvent[]          @relation("UserActivityEvents")
+  governanceAlertsCreated GovernanceAlert[]      @relation("AlertCreator")
+  verificationSubmissions OrganizationVerification[] @relation("VerificationSubmitter")
+  verificationReviews   OrganizationVerification[] @relation("VerificationReviewer")
+
+  @@index([isActive])
+  @@map("users")
+}
+
+model Membership {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  userId         String          @db.Uuid
+  role           MembershipRole
+  roleId         String?         @db.Uuid
+  joinedAt       DateTime        @default(now())
+  status         MembershipStatus @default(ACTIVE)
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  deletedAt      DateTime?
+  organization   Organization    @relation("OrganizationMemberships", fields: [organizationId], references: [id], onDelete: Restrict)
+  user           User            @relation("UserMemberships", fields: [userId], references: [id], onDelete: Restrict)
+  customRole     Role?           @relation("RoleMemberships", fields: [roleId], references: [id], onDelete: Restrict)
+  reimbursements Reimbursement[] @relation("MemberReimbursements")
+
+  @@unique([organizationId, userId])
+  @@index([organizationId, status])
+  @@index([organizationId, role])
+  @@map("memberships")
+}
+
+model Invitation {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  email          String
+  role           MembershipRole
+  tokenHash      String           @unique
+  expiresAt      DateTime
+  acceptedAt     DateTime?
+  status         InvitationStatus @default(PENDING)
+  invitedBy      String           @db.Uuid
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation("OrganizationInvitations", fields: [organizationId], references: [id], onDelete: Restrict)
+  inviter        User             @relation("InvitationInviter", fields: [invitedBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, email])
+  @@index([expiresAt, status])
+  @@map("invitations")
+}
+
+model Role {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String?       @db.Uuid
+  name           String
+  description    String?
+  isSystemRole   Boolean       @default(false)
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization? @relation("OrganizationRoles", fields: [organizationId], references: [id], onDelete: Restrict)
+  memberships    Membership[]  @relation("RoleMemberships")
+  permissions    RolePermission[]
+
+  @@index([organizationId, name])
+  @@map("roles")
+}
+
+model Permission {
+  id          String           @id @default(uuid()) @db.Uuid
+  resource    String
+  action      String
+  description String?
+  createdAt   DateTime         @default(now())
+  roleLinks   RolePermission[]
+
+  @@unique([resource, action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String     @db.Uuid
+  permissionId String     @db.Uuid
+  createdAt    DateTime   @default(now())
+  role         Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission   Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+  @@map("role_permissions")
+}
+
+model TreasuryAccount {
+  id                 String            @id @default(uuid()) @db.Uuid
+  organizationId     String            @db.Uuid
+  name               String
+  accountType        TreasuryAccountType @default(BANK_ACCOUNT)
+  bankName           String?
+  accountNumberMasked String?
+  ifscMasked         String?
+  currency           String            @default("INR") @db.VarChar(3)
+  openingBalance     Decimal           @default(0) @db.Decimal(14, 2)
+  isPrimary          Boolean           @default(false)
+  isActive           Boolean           @default(true)
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+  organization       Organization      @relation("OrganizationTreasuryAccounts", fields: [organizationId], references: [id], onDelete: Restrict)
+  transactions       Transaction[]     @relation("AccountTransactions")
+  ledgerEntries      LedgerEntry[]     @relation("AccountLedgerEntries")
+  balanceSnapshots   LedgerBalanceSnapshot[] @relation("AccountBalanceSnapshots")
+
+  @@index([organizationId])
+  @@index([organizationId, isPrimary])
+  @@map("treasury_accounts")
+}
+
+model Transaction {
+  id                   String              @id @default(uuid()) @db.Uuid
+  organizationId       String              @db.Uuid
+  accountId            String              @db.Uuid
+  createdBy            String              @db.Uuid
+  submittedBy          String?             @db.Uuid
+  approvedBy           String?             @db.Uuid
+  amount               Decimal             @db.Decimal(14, 2)
+  type                 TransactionType
+  status               TransactionStatus   @default(DRAFT)
+  category             String
+  description          String
+  referenceNumber      String
+  linkedEventId        String?             @db.Uuid
+  linkedBudgetId       String?             @db.Uuid
+  linkedSponsorshipId  String?             @db.Uuid
+  submittedAt          DateTime?
+  approvedAt           DateTime?
+  paidAt               DateTime?
+  reconciledAt         DateTime?
+  reconciledBy         String?             @db.Uuid
+  transactionDate      DateTime            @default(now())
+  vendor               String?
+  bankReference        String?
+  statementReference   String?
+  reconciliationNotes  String?
+  version              Int                 @default(1)
+  duplicateOverride    Boolean             @default(false)
+  duplicateOverrideReason String?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  organization         Organization        @relation("OrganizationTransactions", fields: [organizationId], references: [id], onDelete: Restrict)
+  account              TreasuryAccount    @relation("AccountTransactions", fields: [accountId], references: [id], onDelete: Restrict)
+  creator              User                @relation("TransactionCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  submitter            User?               @relation("TransactionSubmitter", fields: [submittedBy], references: [id], onDelete: Restrict)
+  approver             User?               @relation("TransactionApprover", fields: [approvedBy], references: [id], onDelete: Restrict)
+  reconciler           User?               @relation("TransactionReconciler", fields: [reconciledBy], references: [id], onDelete: Restrict)
+  event                Event?              @relation("EventTransactions", fields: [linkedEventId], references: [id], onDelete: Restrict)
+  budget               Budget?             @relation("BudgetTransactions", fields: [linkedBudgetId], references: [id], onDelete: Restrict)
+  reimbursement        Reimbursement?      @relation("ReimbursementTransaction")
+  sponsorship          Sponsorship?        @relation("SponsorshipTransactions", fields: [linkedSponsorshipId], references: [id], onDelete: Restrict)
+  attachments          TransactionAttachment[] @relation("TransactionAttachments")
+  approvals            TransactionApproval[] @relation("TransactionApprovals")
+  reversalOf           TransactionReversal? @relation("OriginalTransaction")
+  reversalTransaction  TransactionReversal? @relation("ReversalTransaction")
+  ledgerEntries        LedgerEntry[]       @relation("TransactionLedgerEntries")
+
+  @@index([organizationId])
+  @@index([organizationId, status])
+  @@index([organizationId, type])
+  @@index([organizationId, category])
+  @@index([organizationId, createdAt])
+  @@index([organizationId, linkedEventId])
+  @@index([organizationId, transactionDate])
+  @@index([organizationId, referenceNumber])
+  @@map("transactions")
+}
+
+model TransactionAttachment {
+  id             String       @id @default(uuid()) @db.Uuid
+  transactionId  String       @db.Uuid
+  organizationId String       @db.Uuid
+  fileUrl        String
+  fileType       String
+  fileSize       Int
+  uploadedBy     String       @db.Uuid
+  createdAt      DateTime     @default(now())
+  transaction    Transaction  @relation("TransactionAttachments", fields: [transactionId], references: [id], onDelete: Restrict)
+  organization   Organization @relation("OrganizationTransactionAttachments", fields: [organizationId], references: [id], onDelete: Restrict)
+  uploader       User         @relation("AttachmentUploader", fields: [uploadedBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, transactionId])
+  @@map("transaction_attachments")
+}
+
+model TransactionApproval {
+  id             String          @id @default(uuid()) @db.Uuid
+  transactionId  String          @db.Uuid
+  organizationId String          @db.Uuid
+  approverId     String          @db.Uuid
+  approvalLevel  Int
+  action         ApprovalAction
+  comment        String?
+  actedAt        DateTime        @default(now())
+  transaction    Transaction     @relation("TransactionApprovals", fields: [transactionId], references: [id], onDelete: Restrict)
+  organization   Organization    @relation("OrganizationTransactionApprovals", fields: [organizationId], references: [id], onDelete: Restrict)
+  approver       User            @relation("TransactionApprovalsByUser", fields: [approverId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, transactionId])
+  @@index([organizationId, approverId])
+  @@index([organizationId, action])
+  @@map("transaction_approvals")
+}
+
+model TransactionReversal {
+  id                   String       @id @default(uuid()) @db.Uuid
+  organizationId       String       @db.Uuid
+  originalTransactionId String       @unique @db.Uuid
+  reversalTransactionId String       @unique @db.Uuid
+  reason               String
+  createdBy            String       @db.Uuid
+  createdAt            DateTime     @default(now())
+  organization         Organization @relation("OrganizationTransactionReversals", fields: [organizationId], references: [id], onDelete: Restrict)
+  originalTransaction  Transaction  @relation("OriginalTransaction", fields: [originalTransactionId], references: [id], onDelete: Restrict)
+  reversalTransaction  Transaction  @relation("ReversalTransaction", fields: [reversalTransactionId], references: [id], onDelete: Restrict)
+  creator              User         @relation("ReversalCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId])
+  @@map("transaction_reversals")
+}
+
+model LedgerEntry {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  transactionId  String          @db.Uuid
+  accountId      String          @db.Uuid
+  entryType      LedgerEntryType
+  amount         Decimal         @db.Decimal(14, 2)
+  runningBalance Decimal         @db.Decimal(14, 2)
+  balanceAfterEntry Decimal?     @db.Decimal(14, 2)
+  sequenceNumber BigInt
+  createdAt      DateTime        @default(now())
+  organization   Organization    @relation("OrganizationLedgerEntries", fields: [organizationId], references: [id], onDelete: Restrict)
+  transaction    Transaction     @relation("TransactionLedgerEntries", fields: [transactionId], references: [id], onDelete: Restrict)
+  account        TreasuryAccount @relation("AccountLedgerEntries", fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, accountId, createdAt])
+  @@index([organizationId, transactionId])
+  @@unique([organizationId, sequenceNumber])
+  @@map("ledger_entries")
+}
+
+model LedgerBalanceSnapshot {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  accountId      String          @db.Uuid
+  snapshotDate   DateTime        @db.Date
+  balance        Decimal         @db.Decimal(14, 2)
+  createdAt      DateTime        @default(now())
+  organization   Organization    @relation("OrganizationBalanceSnapshots", fields: [organizationId], references: [id], onDelete: Restrict)
+  account        TreasuryAccount @relation("AccountBalanceSnapshots", fields: [accountId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, accountId, snapshotDate])
+  @@index([organizationId, snapshotDate])
+  @@map("ledger_balance_snapshots")
+}
+
+model ApprovalPolicy {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @db.Uuid
+  name           String
+  isDefault      Boolean             @default(false)
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  organization   Organization        @relation("OrganizationApprovalPolicies", fields: [organizationId], references: [id], onDelete: Restrict)
+  thresholds     ApprovalThreshold[]
+
+  @@index([organizationId, isDefault])
+  @@map("approval_policies")
+}
+
+model ApprovalThreshold {
+  id              String         @id @default(uuid()) @db.Uuid
+  organizationId  String         @db.Uuid
+  policyId        String         @db.Uuid
+  minimumAmount   Decimal        @db.Decimal(14, 2)
+  maximumAmount   Decimal?       @db.Decimal(14, 2)
+  requiredApprovals Int
+  requiresFaculty Boolean        @default(false)
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  organization    Organization   @relation("OrganizationApprovalThresholds", fields: [organizationId], references: [id], onDelete: Restrict)
+  policy          ApprovalPolicy @relation(fields: [policyId], references: [id], onDelete: Cascade)
+
+  @@index([organizationId, minimumAmount])
+  @@index([policyId, minimumAmount])
+  @@map("approval_thresholds")
+}
+
+model Budget {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @db.Uuid
+  name           String
+  scope          BudgetScope
+  status         BudgetStatus        @default(ACTIVE)
+  totalAllocated Decimal             @db.Decimal(14, 2)
+  startDate      DateTime            @db.Date
+  endDate        DateTime            @db.Date
+  createdBy      String              @db.Uuid
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  deletedAt      DateTime?
+  organization   Organization        @relation("OrganizationBudgets", fields: [organizationId], references: [id], onDelete: Restrict)
+  creator        User                @relation("BudgetCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  categories     BudgetCategory[]
+  adjustments    BudgetAdjustment[]
+  alerts         BudgetAlert[]
+  events         Event[]             @relation("BudgetEvents")
+  transactions   Transaction[]       @relation("BudgetTransactions")
+
+  @@index([organizationId, status])
+  @@index([organizationId, startDate, endDate])
+  @@map("budgets")
+}
+
+model BudgetCategory {
+  id             String       @id @default(uuid()) @db.Uuid
+  budgetId       String       @db.Uuid
+  organizationId String       @db.Uuid
+  category       String
+  allocatedAmount Decimal     @db.Decimal(14, 2)
+  spentAmount    Decimal      @default(0) @db.Decimal(14, 2)
+  remainingAmount Decimal     @db.Decimal(14, 2)
+  alertThreshold Int          @default(80)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  budget         Budget       @relation(fields: [budgetId], references: [id], onDelete: Restrict)
+  organization   Organization  @relation("OrganizationBudgetCategories", fields: [organizationId], references: [id], onDelete: Restrict)
+  adjustments    BudgetAdjustment[]
+  alerts         BudgetAlert[]
+
+  @@unique([budgetId, category])
+  @@index([organizationId, category])
+  @@index([budgetId])
+  @@map("budget_categories")
+}
+
+model BudgetAdjustment {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @db.Uuid
+  budgetId       String         @db.Uuid
+  categoryId     String         @db.Uuid
+  oldAmount      Decimal        @db.Decimal(14, 2)
+  newAmount      Decimal        @db.Decimal(14, 2)
+  reason         String
+  approvedBy     String         @db.Uuid
+  createdAt      DateTime       @default(now())
+  organization   Organization   @relation("OrganizationBudgetAdjustments", fields: [organizationId], references: [id], onDelete: Restrict)
+  budget         Budget         @relation(fields: [budgetId], references: [id], onDelete: Restrict)
+  category       BudgetCategory @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  approver       User           @relation("BudgetAdjustmentApprover", fields: [approvedBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, budgetId, createdAt])
+  @@map("budget_adjustments")
+}
+
+model BudgetAlert {
+  id             String         @id @default(uuid()) @db.Uuid
+  organizationId String         @db.Uuid
+  budgetId       String         @db.Uuid
+  categoryId     String?        @db.Uuid
+  alertType      AlertType
+  threshold      Int
+  triggeredAt    DateTime       @default(now())
+  resolvedAt     DateTime?
+  updatedAt      DateTime       @updatedAt
+  organization   Organization   @relation("OrganizationBudgetAlerts", fields: [organizationId], references: [id], onDelete: Restrict)
+  budget         Budget         @relation(fields: [budgetId], references: [id], onDelete: Restrict)
+  category       BudgetCategory? @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, budgetId])
+  @@index([organizationId, resolvedAt])
+  @@map("budget_alerts")
+}
+
+model Event {
+  id             String                 @id @default(uuid()) @db.Uuid
+  organizationId String                 @db.Uuid
+  name           String
+  description    String?
+  location       String?
+  startDate      DateTime
+  endDate        DateTime
+  status         EventStatus            @default(PLANNING)
+  budgetId       String?                @db.Uuid
+  createdBy      String                 @db.Uuid
+  createdAt      DateTime               @default(now())
+  updatedAt      DateTime               @updatedAt
+  deletedAt      DateTime?
+  organization   Organization           @relation("OrganizationEvents", fields: [organizationId], references: [id], onDelete: Restrict)
+  budget         Budget?                @relation("BudgetEvents", fields: [budgetId], references: [id], onDelete: Restrict)
+  creator        User                   @relation("EventCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+  transactions   Transaction[]          @relation("EventTransactions")
+  reimbursements Reimbursement[]        @relation("EventReimbursements")
+  summary        EventFinancialSummary?
+  sponsorships   Sponsorship[]           @relation("EventSponsorships")
+  documents      Document[]              @relation("EventDocuments")
+
+  @@index([organizationId, status])
+  @@index([organizationId, startDate])
+  @@map("events")
+}
+
+model EventFinancialSummary {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  eventId        String       @unique @db.Uuid
+  budget         Decimal      @db.Decimal(14, 2)
+  income         Decimal      @db.Decimal(14, 2)
+  expense        Decimal      @db.Decimal(14, 2)
+  profitLoss     Decimal      @db.Decimal(14, 2)
+  variance       Decimal      @db.Decimal(14, 2)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation("OrganizationEventSummaries", fields: [organizationId], references: [id], onDelete: Restrict)
+  event          Event        @relation(fields: [eventId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, eventId])
+  @@map("event_financial_summaries")
+}
+
+model Reimbursement {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @db.Uuid
+  memberId       String              @db.Uuid
+  amount         Decimal             @db.Decimal(14, 2)
+  category       String
+  description    String
+  status         ReimbursementStatus @default(SUBMITTED)
+  expenseDate    DateTime?
+  eventId        String?             @db.Uuid
+  submittedAt    DateTime            @default(now())
+  approvedAt     DateTime?
+  paidAt         DateTime?
+  transactionId  String?             @unique @db.Uuid
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  organization   Organization        @relation("OrganizationReimbursements", fields: [organizationId], references: [id], onDelete: Restrict)
+  member         Membership          @relation("MemberReimbursements", fields: [memberId], references: [id], onDelete: Restrict)
+  event          Event?              @relation("EventReimbursements", fields: [eventId], references: [id], onDelete: Restrict)
+  transaction    Transaction?        @relation("ReimbursementTransaction", fields: [transactionId], references: [id], onDelete: Restrict)
+  receipts       ReimbursementReceipt[]
+
+  @@index([organizationId, status])
+  @@index([organizationId, memberId])
+  @@index([organizationId, eventId])
+  @@map("reimbursements")
+}
+
+model ReimbursementReceipt {
+  id             String         @id @default(uuid()) @db.Uuid
+  reimbursementId String        @db.Uuid
+  organizationId String         @db.Uuid
+  fileUrl        String
+  uploadedBy     String         @db.Uuid
+  createdAt      DateTime       @default(now())
+  reimbursement  Reimbursement  @relation(fields: [reimbursementId], references: [id], onDelete: Restrict)
+  organization   Organization   @relation("OrganizationReimbursementReceipts", fields: [organizationId], references: [id], onDelete: Restrict)
+  uploader       User           @relation("ReimbursementReceiptUploader", fields: [uploadedBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, reimbursementId])
+  @@map("reimbursement_receipts")
+}
+
+model Sponsor {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  name           String
+  contactPerson  String?
+  email          String?
+  phone          String?
+  company        String?
+  website        String?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+  organization   Organization  @relation("OrganizationSponsors", fields: [organizationId], references: [id], onDelete: Restrict)
+  sponsorships   Sponsorship[]
+
+  @@index([organizationId, name])
+  @@map("sponsors")
+}
+
+model Sponsorship {
+  id              String                 @id @default(uuid()) @db.Uuid
+  organizationId  String                 @db.Uuid
+  sponsorId       String                 @db.Uuid
+  eventId         String?                @db.Uuid
+  committedAmount Decimal                @db.Decimal(14, 2)
+  receivedAmount  Decimal                @default(0) @db.Decimal(14, 2)
+  pendingAmount   Decimal                @db.Decimal(14, 2)
+  status          SponsorshipStatus      @default(PROSPECT)
+  expectedDate    DateTime?
+  receivedDate    DateTime?
+  createdAt       DateTime               @default(now())
+  updatedAt       DateTime               @updatedAt
+  organization    Organization           @relation("OrganizationSponsorships", fields: [organizationId], references: [id], onDelete: Restrict)
+  sponsor         Sponsor               @relation(fields: [sponsorId], references: [id], onDelete: Restrict)
+  event           Event?                @relation("EventSponsorships", fields: [eventId], references: [id], onDelete: Restrict)
+  installments    SponsorshipInstallment[]
+  transactions    Transaction[]          @relation("SponsorshipTransactions")
+
+  @@index([organizationId, status])
+  @@index([organizationId, eventId])
+  @@map("sponsorships")
+}
+
+model SponsorshipInstallment {
+  id             String             @id @default(uuid()) @db.Uuid
+  organizationId String             @db.Uuid
+  sponsorshipId  String             @db.Uuid
+  amount         Decimal            @db.Decimal(14, 2)
+  dueDate        DateTime           @db.Date
+  receivedDate   DateTime?          @db.Date
+  status         InstallmentStatus  @default(PENDING)
+  createdAt      DateTime           @default(now())
+  updatedAt      DateTime           @updatedAt
+  organization   Organization       @relation("OrganizationSponsorshipInstallments", fields: [organizationId], references: [id], onDelete: Restrict)
+  sponsorship    Sponsorship        @relation(fields: [sponsorshipId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, sponsorshipId, status])
+  @@map("sponsorship_installments")
+}
+
+model DocumentFolder {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  parentId       String?         @db.Uuid
+  name           String
+  path           String
+  createdBy      String          @db.Uuid
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation("OrganizationDocumentFolders", fields: [organizationId], references: [id], onDelete: Restrict)
+  parent         DocumentFolder? @relation("FolderTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children       DocumentFolder[] @relation("FolderTree")
+  documents      Document[]     @relation("FolderDocuments")
+
+  @@unique([organizationId, path])
+  @@index([organizationId, parentId])
+  @@map("document_folders")
+}
+
+model DocumentVersion {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  documentId     String       @db.Uuid
+  version        Int
+  storageKey     String
+  fileHash       String
+  fileSize       Int
+  mimeType       String
+  uploadedBy     String       @db.Uuid
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation("OrganizationDocumentVersions", fields: [organizationId], references: [id], onDelete: Restrict)
+  document       Document     @relation(fields: [documentId], references: [id], onDelete: Restrict)
+
+  @@unique([documentId, version])
+  @@index([organizationId, documentId])
+  @@map("document_versions")
+}
+
+model Document {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  eventId        String?       @db.Uuid
+  folderId       String?       @db.Uuid
+  uploadedBy     String        @db.Uuid
+  fileName       String
+  fileUrl        String
+  storageKey     String        @default("")
+  mimeType       String        @default("application/octet-stream")
+  fileHash       String        @default("")
+  fileSize       Int
+  documentType   DocumentType
+  status         DocumentStatus @default(SCANNING)
+  tags           String[]      @default([])
+  metadata       Json?
+  currentVersion Int           @default(1)
+  archivedAt     DateTime?
+  retentionUntil DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  deletedAt      DateTime?
+  organization   Organization  @relation("OrganizationDocuments", fields: [organizationId], references: [id], onDelete: Restrict)
+  event          Event?        @relation("EventDocuments", fields: [eventId], references: [id], onDelete: Restrict)
+  folder         DocumentFolder? @relation("FolderDocuments", fields: [folderId], references: [id], onDelete: Restrict)
+  uploader       User          @relation("DocumentUploader", fields: [uploadedBy], references: [id], onDelete: Restrict)
+  accessLogs     DocumentAccessLog[]
+  versions       DocumentVersion[]
+
+  @@index([organizationId, documentType])
+  @@index([organizationId, eventId])
+  @@index([organizationId, status])
+  @@index([organizationId, fileHash])
+  @@index([organizationId, folderId])
+  @@map("documents")
+}
+
+model DocumentAccessLog {
+  id             String              @id @default(uuid()) @db.Uuid
+  organizationId String              @db.Uuid
+  documentId     String              @db.Uuid
+  userId         String              @db.Uuid
+  action         DocumentAccessAction
+  ipAddress      String?
+  device         String?
+  accessedAt     DateTime            @default(now())
+  organization   Organization        @relation("OrganizationDocumentAccessLogs", fields: [organizationId], references: [id], onDelete: Restrict)
+  document       Document            @relation(fields: [documentId], references: [id], onDelete: Restrict)
+  user           User                @relation("DocumentAccessUser", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, documentId, accessedAt])
+  @@map("document_access_logs")
+}
+
+model Report {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  name           String
+  reportType     ReportType
+  generatedBy    String       @db.Uuid
+  parameters     Json
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation("OrganizationReports", fields: [organizationId], references: [id], onDelete: Restrict)
+  generator      User         @relation("ReportGenerator", fields: [generatedBy], references: [id], onDelete: Restrict)
+  exports        ReportExport[]
+
+  @@index([organizationId, reportType])
+  @@index([organizationId, createdAt])
+  @@map("reports")
+}
+
+model ReportExport {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  reportId       String       @db.Uuid
+  exportedBy     String       @db.Uuid
+  fileUrl        String
+  reason         String
+  watermarkId    String
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation("OrganizationReportExports", fields: [organizationId], references: [id], onDelete: Restrict)
+  report         Report       @relation(fields: [reportId], references: [id], onDelete: Restrict)
+  exporter       User         @relation("ReportExporter", fields: [exportedBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, reportId])
+  @@map("report_exports")
+}
+
+model AuditLog {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  actorId        String        @db.Uuid
+  resourceType   AuditResource
+  resourceId     String
+  action         String
+  ipAddress      String?
+  userAgent      String?
+  metadata       Json?
+  integritySequence Int        @default(0)
+  previousHash   String?
+  integrityHash  String        @default("")
+  createdAt      DateTime      @default(now())
+  organization   Organization  @relation("OrganizationAuditLogs", fields: [organizationId], references: [id], onDelete: Restrict)
+  actor          User          @relation("AuditActor", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, actorId])
+  @@index([organizationId, resourceType, createdAt])
+  @@unique([organizationId, integritySequence])
+  @@map("audit_logs")
+}
+
+model SecurityEvent {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @db.Uuid
+  organizationId String?          @db.Uuid
+  eventType      SecurityEventType
+  ipAddress      String?
+  device         String?
+  location       String?
+  severity       SecuritySeverity @default(LOW)
+  createdAt      DateTime         @default(now())
+  user           User             @relation("UserSecurityEvents", fields: [userId], references: [id], onDelete: Restrict)
+  organization   Organization?    @relation("OrganizationSecurityEvents", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@index([userId, createdAt])
+  @@map("security_events")
+}
+
+model Notification {
+  id             String           @id @default(uuid()) @db.Uuid
+  organizationId String           @db.Uuid
+  userId         String           @db.Uuid
+  type           NotificationType
+  channel        NotificationChannel @default(IN_APP)
+  title          String
+  message        String
+  resourceId     String?
+  readAt         DateTime?
+  archivedAt     DateTime?
+  deletedAt      DateTime?
+  priority       AlertSeverity @default(LOW)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  organization   Organization     @relation("OrganizationNotifications", fields: [organizationId], references: [id], onDelete: Restrict)
+  user           User             @relation("UserNotifications", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, userId, readAt, archivedAt])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model EmailQueue {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String?      @db.Uuid
+  userId         String?      @db.Uuid
+  email          String
+  template       String
+  payload        Json
+  status         EmailStatus  @default(QUEUED)
+  priority       JobPriority  @default(NORMAL)
+  attempts       Int          @default(0)
+  maxAttempts    Int          @default(5)
+  nextAttemptAt  DateTime?
+  deliveredAt    DateTime?
+  failedAt       DateTime?
+  lastError      String?
+  providerId     String?
+  sentAt         DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization? @relation("OrganizationEmailQueue", fields: [organizationId], references: [id], onDelete: Restrict)
+  user           User?        @relation("UserEmailQueue", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([status, createdAt])
+  @@index([organizationId])
+  @@map("email_queue")
+}
+
+model MonthlyFinancialSnapshot {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  month          Int
+  year           Int
+  income         Decimal      @db.Decimal(14, 2)
+  expense        Decimal      @db.Decimal(14, 2)
+  closingBalance Decimal      @db.Decimal(14, 2)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation("OrganizationMonthlySnapshots", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, month, year])
+  @@index([organizationId, year, month])
+  @@map("monthly_financial_snapshots")
+}
+
+model CategoryAnalytics {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  category       String
+  month          Int
+  year           Int
+  amount         Decimal      @db.Decimal(14, 2)
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation("OrganizationCategoryAnalytics", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, category, month, year])
+  @@index([organizationId, month, year])
+  @@map("category_analytics")
+}
+
+model DashboardSnapshot {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  snapshotDate   DateTime     @db.Date
+  metrics        Json
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation("OrganizationDashboardSnapshots", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, snapshotDate])
+  @@index([organizationId, snapshotDate])
+  @@map("dashboard_snapshots")
+}
+
+model ReportTemplate {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  createdBy      String       @db.Uuid
+  name           String
+  reportType     ReportType
+  filters        Json
+  columns        Json
+  isShared       Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation("OrganizationReportTemplates", fields: [organizationId], references: [id], onDelete: Restrict)
+  creator        User         @relation("ReportTemplateCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, reportType])
+  @@index([organizationId, createdBy])
+  @@map("report_templates")
+}
+
+model ScheduledReport {
+  id             String                  @id @default(uuid()) @db.Uuid
+  organizationId String                  @db.Uuid
+  createdBy      String                  @db.Uuid
+  name           String
+  reportType     ReportType
+  frequency      ReportScheduleFrequency
+  format         ReportExportFormat
+  recipients     String[]
+  filters        Json
+  nextRunAt      DateTime
+  lastRunAt      DateTime?
+  isActive       Boolean                 @default(true)
+  createdAt      DateTime                @default(now())
+  updatedAt      DateTime                @updatedAt
+  organization   Organization            @relation("OrganizationScheduledReports", fields: [organizationId], references: [id], onDelete: Restrict)
+  creator        User                    @relation("ScheduledReportCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, nextRunAt])
+  @@index([organizationId, isActive])
+  @@map("scheduled_reports")
+}
+
+model SessionRecord {
+  id               String       @id @default(uuid()) @db.Uuid
+  userId           String       @db.Uuid
+  organizationId   String?      @db.Uuid
+  clerkSessionId   String       @unique
+  deviceId         String?      @db.Uuid
+  createdAt        DateTime     @default(now())
+  lastActiveAt     DateTime     @default(now())
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  updatedAt        DateTime     @updatedAt
+  user             User         @relation("UserSessions", fields: [userId], references: [id], onDelete: Restrict)
+  organization     Organization? @relation("OrganizationSessions", fields: [organizationId], references: [id], onDelete: Restrict)
+  device           Device?      @relation("DeviceSessions", fields: [deviceId], references: [id], onDelete: Restrict)
+
+  @@index([userId, revokedAt])
+  @@index([organizationId, lastActiveAt])
+  @@map("session_records")
+}
+
+model Device {
+  id             String         @id @default(uuid()) @db.Uuid
+  userId         String         @db.Uuid
+  organizationId String?        @db.Uuid
+  name           String
+  browser        String?
+  os             String?
+  ipAddress      String?
+  location       String?
+  lastActiveAt   DateTime       @default(now())
+  trusted        Boolean        @default(false)
+  revokedAt      DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  user           User           @relation("UserDevices", fields: [userId], references: [id], onDelete: Restrict)
+  organization   Organization?  @relation("OrganizationDevices", fields: [organizationId], references: [id], onDelete: Restrict)
+  sessions       SessionRecord[] @relation("DeviceSessions")
+
+  @@index([userId, revokedAt])
+  @@index([organizationId, lastActiveAt])
+  @@map("devices")
+}
+
+model MfaFactor {
+  id                String        @id @default(uuid()) @db.Uuid
+  userId            String        @db.Uuid
+  factorType        MfaFactorType
+  secretCiphertext  String?
+  backupCodesHash   Json?
+  enabledAt         DateTime?
+  verifiedAt        DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  user              User          @relation("UserMfaFactors", fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId, factorType])
+  @@map("mfa_factors")
+}
+
+model LoginHistory {
+  id             String           @id @default(uuid()) @db.Uuid
+  userId         String           @db.Uuid
+  organizationId String?          @db.Uuid
+  eventType      SecurityEventType
+  ipAddress      String?
+  device         String?
+  location       String?
+  createdAt      DateTime         @default(now())
+  user           User             @relation("UserLoginHistory", fields: [userId], references: [id], onDelete: Restrict)
+  organization   Organization?    @relation("OrganizationLoginHistory", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt])
+  @@index([organizationId, createdAt])
+  @@map("login_history")
+}
+
+model NotificationPreference {
+  id             String              @id @default(uuid()) @db.Uuid
+  userId         String              @db.Uuid
+  organizationId String              @db.Uuid
+  category       NotificationType
+  channel        NotificationChannel
+  enabled        Boolean             @default(true)
+  frequency      NotificationFrequency @default(IMMEDIATE)
+  digestHour     Int?
+  createdAt      DateTime            @default(now())
+  updatedAt      DateTime            @updatedAt
+  user           User                @relation("UserNotificationPreferences", fields: [userId], references: [id], onDelete: Restrict)
+  organization   Organization        @relation("OrganizationNotificationPreferences", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([userId, organizationId, category, channel])
+  @@index([organizationId, userId])
+  @@map("notification_preferences")
+}
+
+model ActivityEvent {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  actorId        String       @db.Uuid
+  action         String
+  resourceType   String
+  resourceId     String
+  metadata       Json?
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation("OrganizationActivityEvents", fields: [organizationId], references: [id], onDelete: Restrict)
+  actor          User         @relation("UserActivityEvents", fields: [actorId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, createdAt])
+  @@index([organizationId, resourceType, resourceId])
+  @@map("activity_events")
+}
+
+model GovernanceAlert {
+  id             String        @id @default(uuid()) @db.Uuid
+  organizationId String        @db.Uuid
+  createdBy      String?       @db.Uuid
+  alertType      String
+  severity       AlertSeverity
+  title          String
+  message        String
+  resourceId     String?
+  triggeredAt    DateTime      @default(now())
+  resolvedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+  organization   Organization  @relation("OrganizationGovernanceAlerts", fields: [organizationId], references: [id], onDelete: Restrict)
+  creator        User?         @relation("AlertCreator", fields: [createdBy], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, severity, resolvedAt])
+  @@index([organizationId, triggeredAt])
+  @@map("governance_alerts")
+}
+
+model Job {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String?      @db.Uuid
+  type           JobType
+  status         JobStatus    @default(QUEUED)
+  priority       JobPriority  @default(NORMAL)
+  payload        Json
+  result         Json?
+  attempts       Int          @default(0)
+  maxAttempts    Int          @default(5)
+  availableAt    DateTime     @default(now())
+  startedAt      DateTime?
+  completedAt    DateTime?
+  lastError      String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization? @relation("OrganizationJobs", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([status, priority, availableAt])
+  @@index([organizationId, status])
+  @@map("jobs")
+}
+
+model SchedulerRun {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  task           String
+  scheduledFor   DateTime
+  jobId          String?      @unique @db.Uuid
+  status         JobStatus    @default(QUEUED)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation("OrganizationSchedulerRuns", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, task, scheduledFor])
+  @@index([status, scheduledFor])
+  @@map("scheduler_runs")
+}
+
+model WebhookEndpoint {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  url            String
+  secretHash     String
+  secretCiphertext String?
+  events         String[]
+  active         Boolean      @default(true)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  organization   Organization @relation("OrganizationWebhookEndpoints", fields: [organizationId], references: [id], onDelete: Restrict)
+  deliveries     WebhookDelivery[]
+
+  @@index([organizationId, active])
+  @@map("webhook_endpoints")
+}
+
+model WebhookDelivery {
+  id             String                @id @default(uuid()) @db.Uuid
+  organizationId String                @db.Uuid
+  endpointId     String                @db.Uuid
+  eventType      String
+  payload        Json
+  signature      String
+  status         WebhookDeliveryStatus @default(QUEUED)
+  attempts       Int                   @default(0)
+  nextAttemptAt  DateTime?
+  deliveredAt    DateTime?
+  lastError      String?
+  createdAt      DateTime              @default(now())
+  updatedAt      DateTime              @updatedAt
+  organization   Organization          @relation("OrganizationWebhookDeliveries", fields: [organizationId], references: [id], onDelete: Restrict)
+  endpoint       WebhookEndpoint       @relation(fields: [endpointId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status, nextAttemptAt])
+  @@index([endpointId, createdAt])
+  @@map("webhook_deliveries")
+}
+
+model IntegrationConnection {
+  id                     String              @id @default(uuid()) @db.Uuid
+  organizationId         String              @db.Uuid
+  provider               IntegrationProvider
+  status                 IntegrationStatus   @default(CONNECTING)
+  credentialsCiphertext  String?
+  configuration          Json?
+  lastSyncedAt           DateTime?
+  lastError              String?
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
+  organization           Organization        @relation("OrganizationIntegrations", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, provider])
+  @@index([organizationId, status])
+  @@map("integration_connections")
+}
+
+model SecurityIncident {
+  id             String          @id @default(uuid()) @db.Uuid
+  organizationId String          @db.Uuid
+  type           String
+  severity       SecuritySeverity
+  status         IncidentStatus  @default(OPEN)
+  summary        String
+  evidence       Json?
+  detectedAt     DateTime        @default(now())
+  containedAt    DateTime?
+  resolvedAt     DateTime?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+  organization   Organization    @relation("OrganizationSecurityIncidents", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, severity, status])
+  @@index([organizationId, detectedAt])
+  @@map("security_incidents")
+}
+
+model BackupSnapshot {
+  id             String       @id @default(uuid()) @db.Uuid
+  scope          String
+  storageKey     String
+  checksum       String
+  sizeBytes      Int
+  encrypted      Boolean      @default(true)
+  status         BackupStatus @default(RUNNING)
+  verifiedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@index([status, createdAt])
+  @@map("backup_snapshots")
+}
+
+model AIInsight {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  insightType    String
+  title          String
+  narrative      String
+  confidence     Int
+  severity       AlertSeverity @default(LOW)
+  evidence       Json
+  acceptedAt     DateTime?
+  dismissedAt    DateTime?
+  modelVersion   String
+  generatedAt    DateTime     @default(now())
+  organization   Organization @relation("OrganizationAIInsights", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, insightType, generatedAt])
+  @@index([organizationId, severity])
+  @@map("ai_insights")
+}
+
+model FeatureSnapshot {
+  id             String       @id @default(uuid()) @db.Uuid
+  organizationId String       @db.Uuid
+  featureDate    DateTime     @db.Date
+  features       Json
+  featureVersion String
+  createdAt      DateTime     @default(now())
+  organization   Organization @relation("OrganizationFeatureSnapshots", fields: [organizationId], references: [id], onDelete: Restrict)
+
+  @@unique([organizationId, featureDate, featureVersion])
+  @@index([organizationId, featureDate])
+  @@map("feature_snapshots")
+}

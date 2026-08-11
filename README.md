@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# FLOW
 
-## Getting Started
+FLOW is the financial operating system for student clubs: a secure, multi-tenant treasury workspace for verified organizations.
 
-First, run the development server:
+## Foundation
+
+- Next.js App Router with route groups for auth, onboarding, organization workspace, admin, and public content
+- Deep navy / emerald design system with responsive dashboard shell and accessible states
+- Prisma/PostgreSQL data model for organizations, RBAC, treasury, immutable ledger, budgets, events, reimbursements, sponsorships, documents, reports, audit, security, notifications, and analytics
+- Tenant-aware server helpers and a centralized error, logging, validation, and permission boundary
+
+## Local commands
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm run typecheck
+npm run lint
+npm run db:validate
+npm run db:generate
+npm run db:migrate:deploy
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Copy `.env.example` to `.env`, then configure PostgreSQL before running database commands.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+For local UI work without Clerk credentials, set `FLOW_DEV_AUTH=true` only with `NODE_ENV=development` and run the seed first. This mode is rejected outside development; production requires Clerk configuration.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+The application uses Clerk for identity, Prisma/PostgreSQL for persistence, and a server-only `TenantContext` for every organization-owned read or mutation. Financial corrections are reversals; posted ledger rows are never updated or deleted.
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Operational guides are in [infrastructure hardening](docs/infrastructure-hardening.md), [security architecture](docs/security.md), [AI intelligence](docs/ai-intelligence.md), [incident response](docs/incident-response.md), [disaster recovery](docs/disaster-recovery.md), and the [production checklist](docs/production-checklist.md).
