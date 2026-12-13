@@ -2,7 +2,7 @@
 
 14 December 2026 | **Local Blueprint checks passed. Hosted deployment unverified and NO-GO.**
 
-The application root contains package.json, prisma/, scripts/ and [render.yaml](../render.yaml). This copy has no Git metadata. The reviewed source must exist in an authorized private Git repository with this directory at its root before connecting Render. Exclude private environment files, keys, archives, logs and generated artifacts. No remote was connected and no resources were created.
+The [FLOW repository](https://github.com/Kiran007734/Treasurey_management_platform) contains package.json, prisma/, scripts/ and [render.yaml](../render.yaml) at its root on `main`. GitHub reported public visibility at publication. Before connecting Render, confirm repository visibility with the owner and meet the private-source requirement for staging. Keep the same repository and review the impact before changing visibility. Check the selected commit and CI results. Exclude private environment files, keys, archives, logs and generated artifacts. Publishing source does not authorize deployment.
 
 ## Proposed resources
 
