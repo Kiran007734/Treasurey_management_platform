@@ -1,2 +1,2 @@
-import { AuthPage } from "@/components/flow/AuthPage";
-export default function SignUpPage() { return <AuthPage mode="signUp" title="Create your FLOW account" description="Start a verified workspace for your student organization." clerkConfigured={Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY)} />; }
+import { redirect } from "next/navigation";
+export default async function Page({searchParams}:{searchParams:Promise<{invitation?:string}>}){const {invitation}=await searchParams;redirect("/sign-up"+(invitation?"?invitation="+encodeURIComponent(invitation):""));}

@@ -1,8 +1,13 @@
 import { ok } from "@/server/api/response";
+import { emailTransportConfigured } from "@/server/notifications/email-transport";
 import { withDb } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
 import { readinessStatus } from "@/server/monitoring/monitoring.service";
 import { s3ConfigurationFromEnvironment } from "@/server/storage/s3.service";
+import { isAuthConfigured } from "@/server/auth/config";
+import { rateLimitBackendReady } from "@/server/rate-limit/rate-limiter";
+import { workerHeartbeatReady } from "@/server/jobs/worker-heartbeat";
+import { securitySecretsReady } from "@/server/security/runtime-secrets";
 
 export async function GET() {
   let database = false;
@@ -13,8 +18,18 @@ export async function GET() {
       await count({});
     });
     database = true;
-  } catch { database = false; }
-  const development = process.env.NODE_ENV !== "production";
-  const status = readinessStatus({ database, storage: Boolean(s3ConfigurationFromEnvironment() || development), email: Boolean(process.env.RESEND_API_KEY || development), queue: Boolean(process.env.FLOW_WORKER_SECRET || development), webhook: Boolean(process.env.INTEGRATION_ENCRYPTION_KEY || development), worker: Boolean(process.env.FLOW_WORKER_SECRET || development) });
+  } catch {
+    database = false;
+  }
+  const status = readinessStatus({
+    database,
+    storage: Boolean(s3ConfigurationFromEnvironment()),
+    email: emailTransportConfigured(),
+    queue: Boolean(process.env.FLOW_WORKER_SECRET),
+    webhook: isAuthConfigured(),
+    security: securitySecretsReady(),
+    worker: Boolean(process.env.FLOW_WORKER_SECRET) && (await workerHeartbeatReady()),
+    rateLimit: await rateLimitBackendReady(),
+  });
   return ok(status, { status: status.ready ? 200 : 503 });
 }

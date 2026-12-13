@@ -8,16 +8,31 @@ export function movingAverage(values: readonly bigint[], window = 3) {
   return sample.length ? sample.reduce((sum, value) => sum + value, 0n) / BigInt(sample.length) : 0n;
 }
 
-export function forecastCashPosition(input: { currentBalance: string | number | bigint; cashFlow: readonly ForecastPoint[]; days: number; sponsorInflows?: string | number | bigint; plannedExpenses?: string | number | bigint }) {
-  const averageDailyFlow = movingAverage(input.cashFlow.map((point) => point.netMinor), 7);
+export function forecastCashPosition(input: { currentBalance: string | number | bigint; cashFlow: readonly ForecastPoint[]; days: number; asOf?: Date; sponsorInflows?: string | number | bigint; plannedExpenses?: string | number | bigint }) {
+  const asOf = input.asOf ?? new Date();
+  const endDay = Date.UTC(asOf.getUTCFullYear(), asOf.getUTCMonth(), asOf.getUTCDate());
+  const startDay = endDay - 29 * 86_400_000;
+  const recent = input.cashFlow.filter((point) => {
+    const day = Date.parse(`${point.date}T00:00:00.000Z`);
+    return Number.isFinite(day) && day >= startDay && day <= endDay;
+  });
+  const flowByDay = new Map(recent.map((point) => [point.date, point.netMinor]));
+  const lastSevenDays = Array.from({ length: 7 }, (_, index) => {
+    const day = new Date(endDay - (6 - index) * 86_400_000).toISOString().slice(0, 10);
+    return flowByDay.get(day) ?? 0n;
+  });
+  const averageDailyFlow = lastSevenDays.reduce((sum, value) => sum + value, 0n) / 7n;
   const sponsorInflows = input.sponsorInflows ? toMinorUnits(input.sponsorInflows) : 0n;
   const plannedExpenses = input.plannedExpenses ? toMinorUnits(input.plannedExpenses) : 0n;
   const currentBalance = toMinorUnits(input.currentBalance);
   const projected = currentBalance + averageDailyFlow * BigInt(input.days) + sponsorInflows - plannedExpenses;
-  const volatility = input.cashFlow.length ? input.cashFlow.reduce((sum, point) => sum + (point.netMinor < 0n ? -point.netMinor : point.netMinor), 0n) / BigInt(input.cashFlow.length) : 0n;
+  const volatility = lastSevenDays.reduce((sum, value) => {
+    const deviation = value - averageDailyFlow;
+    return sum + (deviation < 0n ? -deviation : deviation);
+  }, 0n) / 7n;
   const interval = volatility * BigInt(Math.max(1, Math.round(Math.sqrt(input.days))));
   const runwayDays = averageDailyFlow < 0n && currentBalance > 0n ? Number(currentBalance / -averageDailyFlow) : null;
-  return { currentBalance: minorToDecimal(currentBalance), projectedBalance: minorToDecimal(projected), lowerBound: minorToDecimal(projected - interval), upperBound: minorToDecimal(projected + interval), averageDailyFlow: minorToDecimal(averageDailyFlow), runwayDays, risk: projected < 0n ? "HIGH" : projected < currentBalance / 4n ? "MEDIUM" : "LOW", confidence: Math.max(45, Math.min(92, 88 - input.cashFlow.length * 2)) } as const;
+  return { currentBalance: minorToDecimal(currentBalance), projectedBalance: minorToDecimal(projected), lowerBound: minorToDecimal(projected - interval), upperBound: minorToDecimal(projected + interval), averageDailyFlow: minorToDecimal(averageDailyFlow), runwayDays, risk: projected < 0n ? "HIGH" : projected < currentBalance / 4n ? "MEDIUM" : "LOW", observedDays: recent.length, minimumObservedDays: 7, forecastAvailable: recent.length >= 7 } as const;
 }
 
 export function modelScenario(input: { currentBalance: string | number | bigint; sponsorDelay?: string | number | bigint; costIncrease?: string | number | bigint; budgetReduction?: string | number | bigint; emergencyExpense?: string | number | bigint }) {

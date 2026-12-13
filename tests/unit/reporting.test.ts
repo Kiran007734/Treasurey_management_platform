@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { aggregateTransactions, buildCashFlowSeries } from "@/server/reports/analytics.service";
 import { forecastCashPosition, modelScenario } from "@/server/reports/forecasting.service";
-import { calculateFinancialHealth } from "@/server/reports/health-score.service";
+import { calculateFinancialHealth, deriveFinancialHealthInput } from "@/server/reports/health-score.service";
 import { buildExecutiveInsights } from "@/server/reports/reporting.service";
 import { nextScheduledRun, createScheduledReportPlan } from "@/server/reports/scheduled-report.service";
 import { buildDashboardSnapshot } from "@/server/reports/snapshot.service";
@@ -35,11 +35,31 @@ test("cash flow series preserves cumulative net movement", () => {
 test("financial health score produces explainable recommendations", () => {
   const strong = calculateFinancialHealth({ liquidityRatio: 2.4, budgetUtilization: 58, approvalHours: 5, reimbursementBacklog: 0, sponsorCollectionRate: 96, cashFlowStability: 90, auditCompliance: 100, documentationCompleteness: 98 });
   assert.equal(strong.direction, "Strong");
-  assert.ok(strong.score >= 85);
+  assert.ok(strong.score !== null && strong.score >= 85);
 
   const needsAttention = calculateFinancialHealth({ liquidityRatio: 0.4, budgetUtilization: 98, approvalHours: 72, reimbursementBacklog: 6, sponsorCollectionRate: 45, cashFlowStability: 38, auditCompliance: 62, documentationCompleteness: 55 });
   assert.equal(needsAttention.direction, "Needs attention");
   assert.ok(needsAttention.recommendations.length >= 3);
+});
+
+test("financial health omits unsupported indicators and declines to score sparse data", () => {
+  const input = deriveFinancialHealthInput({
+    ledgerBalanceMinor: 0n,
+    settledExpenseMinor: 0n,
+    allocatedBudgetMinor: 0n,
+    completedApprovalCount: 0,
+    averageApprovalHours: 0,
+    reimbursementBacklog: 0,
+    sponsorCommittedMinor: 0n,
+    sponsorReceivedMinor: 0n,
+    settledExpenseCount: 0,
+    documentedExpenseCount: 0,
+  });
+  assert.deepEqual(input, { reimbursementBacklog: 0 });
+  const health = calculateFinancialHealth(input);
+  assert.equal(health.score, null);
+  assert.equal(health.direction, "Insufficient data");
+  assert.equal(health.availableIndicators, 1);
 });
 
 test("forecast and scenario modelling expose bounded risk signals", () => {
@@ -47,10 +67,12 @@ test("forecast and scenario modelling expose bounded risk signals", () => {
     currentBalance: "100.00",
     cashFlow: [{ date: "2026-08-01", net: "10.00", netMinor: 1000n }, { date: "2026-08-02", net: "-4.00", netMinor: -400n }],
     days: 10,
+    asOf: new Date("2026-08-02T12:00:00Z"),
   });
-  assert.equal(forecast.projectedBalance, "130.00");
+  assert.equal(forecast.projectedBalance, "108.50");
   assert.equal(forecast.risk, "LOW");
-  assert.ok(forecast.confidence >= 45 && forecast.confidence <= 92);
+  assert.equal(forecast.observedDays, 2);
+  assert.equal(forecast.forecastAvailable, false);
 
   const scenario = modelScenario({ currentBalance: "100.00", emergencyExpense: "90.00" });
   assert.equal(scenario.projectedBalance, "10.00");

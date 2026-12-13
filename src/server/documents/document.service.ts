@@ -39,6 +39,7 @@ export function detectDuplicateDocument(input: { fileHash: string; fileName: str
 
 export function canAccessDocument(context: TenantContext, document: { organizationId: string; uploadedBy: string; status: DocumentLifecycle }, action: DocumentAccessAction) {
   assertTenantResource(context, document.organizationId);
+  if (context.role === "MEMBER" && document.uploadedBy !== context.userId) throw new Error("Members can only access documents they uploaded.");
   if (document.status === "DELETED" && action !== "RESTORE") throw new Error("Deleted documents cannot be accessed.");
   if (action === "DELETE" && !["CLUB_ADMIN", "TREASURER", "PRESIDENT"].includes(context.role)) throw new Error("Only privileged workspace roles can delete documents.");
   return true;

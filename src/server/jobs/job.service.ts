@@ -9,8 +9,9 @@ export function createJob(input: JobDraft, id = crypto.randomUUID()): JobRecord 
   return { ...input, id, priority: input.priority ?? "NORMAL", status: "QUEUED", attempts: 0, maxAttempts: input.maxAttempts ?? 5, availableAt: input.availableAt ?? new Date(), createdAt: new Date() };
 }
 
-export function jobRetryDelay(attempt: number, baseMs = 10_000, maxMs = 1_800_000) {
-  return Math.min(maxMs, baseMs * Math.pow(2, Math.max(0, attempt - 1)));
+export function jobRetryDelay(attempt: number, baseMs = 10_000, maxMs = 1_800_000, random = Math.random) {
+  const ceiling = Math.min(maxMs, baseMs * 2 ** Math.max(0, attempt - 1));
+  return Math.floor(ceiling * (0.75 + random() * 0.25));
 }
 
 export function markJobProcessing(job: JobRecord, now = new Date()) {

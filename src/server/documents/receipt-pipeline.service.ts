@@ -16,3 +16,16 @@ export function extractionStatus(confidence: number, threshold = 0.82): ReceiptP
   if (confidence < threshold) return "REVIEW_REQUIRED";
   return "EXTRACTED";
 }
+
+export function scanDisposition(result: unknown) {
+  if (!result || typeof result !== "object" || !("infected" in result) ||
+      typeof result.infected !== "boolean") {
+    throw new Error("Scanner did not return a definitive verdict.");
+  }
+  return result.infected ? "QUARANTINED" : "APPROVED";
+}
+
+export function assertDocumentJobReady(type: string, status: string) {
+  const required = type === "VIRUS_SCAN" ? "SCANNING" : "APPROVED";
+  if (status !== required) throw new Error("Document is not ready for this processing step.");
+}

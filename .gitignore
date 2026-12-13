@@ -12,6 +12,8 @@
 
 # testing
 /coverage
+/test-results
+/playwright-report
 
 # next.js
 /.next/
@@ -33,6 +35,66 @@ localhost*.log
 
 # env files (can opt-in for committing if needed)
 .env*
+*.env
+*.env.*
+!/.env.example
+!/.env.staging.example
+/.env.local*
+.npmrc
+.netrc
+*.key
+*.p12
+*.pfx
+*.cer
+*.crt
+*.der
+*.jks
+*.ppk
+id_rsa*
+id_ed25519*
+credentials*.json
+service-account*.json
+*.secret
+.secrets/
+secrets/
+*.log
+*.log.*
+*.dump
+*.backup
+*.bak
+*.sql
+*.sql.*
+!prisma/migrations/**/migration.sql
+*.db
+*.sqlite*
+*.rdb
+*.aof
+*.zip
+*.tar
+*.tar.*
+*.tgz
+*.7z
+*.gz
+/backups/
+/dumps/
+/uploads/
+/public/uploads/
+/storage/
+/private/
+/.local/
+/data/
+/tmp/
+/temp/
+/.cache/
+/dist/
+/artifacts/
+/playwright/.auth/
+*.tmp
+*.swp
+__pycache__/
+*.pyc
+.vscode/
+.idea/
 
 # vercel
 .vercel

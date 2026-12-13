@@ -4,6 +4,7 @@ import { requireApiContext } from "@/server/api/guard";
 import { fail, ok } from "@/server/api/response";
 import { withDb } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
+import { writeAuditLog } from "@/server/audit/audit.service";
 
 const accountInput = z.object({
   name: z.string().trim().min(2).max(120),
@@ -28,7 +29,9 @@ export async function POST(request: NextRequest) {
     const context = await requireApiContext(request, { permission: "transactions:create" });
     const parsed = accountInput.safeParse(await request.json());
     if (!parsed.success) return fail(new Error("Treasury account details are invalid."), 422);
-    return ok(await withDb((db) => delegate(db, "treasuryAccount").create({ data: { organizationId: context.organizationId, ...parsed.data } })), { status: 201 });
+    const account = await withDb((db) => delegate(db, "treasuryAccount").create({ data: { organizationId: context.organizationId, ...parsed.data } }));
+    await writeAuditLog(context, { resourceType: "SYSTEM", resourceId: (account as { id: string }).id, action: "ACCOUNT_CREATED", metadata: { name: parsed.data.name, accountType: parsed.data.accountType } });
+    return ok(account, { status: 201 });
   } catch (error) {
     return fail(error, 400);
   }

@@ -14,9 +14,9 @@ export async function enqueueDueScheduledTasks(now = new Date()) {
       const scheduledFor = taskScheduledFor(task.task, now);
       const result = await withDbTransaction(async (db) => {
         const runs = delegate(db, "schedulerRun");
-        const existing = await runs.findFirst({ where: { organizationId: organization.id, task: task.task, scheduledFor } }) as { id: string; jobId?: string | null } | null;
-        if (existing) return null;
-        const run = await runs.create({ data: { organizationId: organization.id, task: task.task, scheduledFor, status: "QUEUED" } }) as { id: string };
+        const run = { id: crypto.randomUUID() };
+        const inserted = await runs.createMany({ data: { id: run.id, organizationId: organization.id, task: task.task, scheduledFor, status: "QUEUED" }, skipDuplicates: true });
+        if (!inserted.count) return null;
         const job = await delegate(db, "job").create({ data: { organizationId: organization.id, type: schedulerJobType(task.task), priority: task.task === "APPROVAL_REMINDER" || task.task === "BUDGET_CHECK" ? "HIGH" : "NORMAL", status: "QUEUED", payload: { scheduledTask: task.task, schedulerRunId: run.id, scheduledFor: scheduledFor.toISOString() } } }) as { id: string };
         await runs.update({ where: { id: run.id }, data: { jobId: job.id } });
         return { organizationId: organization.id, task: task.task, jobId: job.id };

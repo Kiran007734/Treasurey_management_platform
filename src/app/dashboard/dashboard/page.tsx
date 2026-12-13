@@ -1,5 +1,4 @@
-import { DashboardHome } from "@/components/flow/DashboardHome";
-
-export default function DashboardPage() {
-  return <DashboardHome />;
+import { redirect } from "next/navigation";
+export default function LegacyDashboard() {
+  redirect("/dashboard");
 }

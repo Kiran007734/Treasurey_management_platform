@@ -1,6 +1,6 @@
 "use client";
 
-import { AnimatePresence, motion } from "framer-motion";
+import { Surface } from "../Surface";
 import {
   Check,
   ChevronRight,
@@ -8,177 +8,207 @@ import {
   FileText,
   MessageSquareText,
   ReceiptText,
+  RefreshCw,
   Send,
   ShieldCheck,
   X,
 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useState } from "react";
 
-type ApprovalStatus = "Awaiting review" | "Approved" | "Changes requested" | "Rejected";
-type Approval = {
+type Decision = "APPROVED" | "REJECTED" | "REQUEST_CHANGES";
+type ApprovalTransaction = {
   id: string;
-  person: string;
-  initials: string;
-  title: string;
+  description: string;
   category: string;
-  amount: string;
-  age: string;
-  priority: "High" | "Normal";
-  status: ApprovalStatus;
-  event: string;
-  budget: string;
-  detail: string;
+  amount: string | number;
+  status: string;
+  referenceNumber: string;
+  createdAt: string;
+  submittedAt?: string | null;
+  creator?: { name?: string | null } | null;
+  submitter?: { name?: string | null } | null;
+  event?: { id: string; name: string } | null;
+  budget?: { id: string; name: string } | null;
+  attachments?: Array<{ id: string; fileType: string }>;
+  approvals?: Array<{
+    id: string;
+    approvalLevel: number;
+    action: string;
+    comment?: string | null;
+    actedAt: string;
+    approver?: { name?: string | null } | null;
+  }>;
 };
+type ApiResponse = { data?: ApprovalTransaction[]; error?: { message?: string } };
 
-const initialQueue: Approval[] = [
-  {
-    id: "AP-2085",
-    person: "Rahul Mehta",
-    initials: "RM",
-    title: "Inter-college travel",
-    category: "Travel reimbursement",
-    amount: "₹8,650",
-    age: "8 hours",
-    priority: "High",
-    status: "Awaiting review",
-    event: "Leadership Summit",
-    budget: "Events & programs · 69% used",
-    detail:
-      "Rail tickets and local transport for the inter-college summit. Two receipts are attached and the claim is within the event allocation.",
-  },
-  {
-    id: "AP-2084",
-    person: "Nisha Kapoor",
-    initials: "NK",
-    title: "Event supplies",
-    category: "Vendor payment",
-    amount: "₹14,200",
-    age: "1 day",
-    priority: "High",
-    status: "Awaiting review",
-    event: "Leadership Summit",
-    budget: "Events & programs · 69% used",
-    detail:
-      "Stage signage, attendee kits, and printing for the programme. This is the second approval in the configured workflow.",
-  },
-  {
-    id: "AP-2083",
-    person: "Vikram Prasad",
-    initials: "VP",
-    title: "Design tool renewal",
-    category: "Software expense",
-    amount: "₹2,450",
-    age: "2 days",
-    priority: "Normal",
-    status: "Awaiting review",
-    event: "General operations",
-    budget: "Operations · 47% used",
-    detail: "Annual creative software renewal used by the programme and communications teams.",
-  },
-];
+function amount(value: string | number) {
+  const numeric = Number(value);
+  return Number.isFinite(numeric)
+    ? new Intl.NumberFormat("en-IN", {
+        style: "currency",
+        currency: "INR",
+        maximumFractionDigits: 2,
+      }).format(numeric)
+    : "—";
+}
 
-export function ApprovalCenter() {
-  const [queue, setQueue] = useState(initialQueue);
-  const [selectedId, setSelectedId] = useState(initialQueue[0].id);
-  const [comment, setComment] = useState("");
-  const [actionOpen, setActionOpen] = useState<"reject" | "changes" | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
-  useEffect(() => {
-    let active = true;
-    fetch("/api/approvals", { cache: "no-store" })
-      .then(async (response) =>
-        response.ok ? ((await response.json()) as { data?: Array<Record<string, unknown>> }) : null,
-      )
-      .then((payload) => {
-        if (!active || !payload?.data?.length) return;
-        const liveQueue = payload.data.map((transaction) => {
-          const amount = Number(transaction.amount ?? 0);
-          const createdAt = new Date(String(transaction.createdAt ?? Date.now()));
-          const ageHours = Math.max(0, Math.round((Date.now() - createdAt.getTime()) / 3_600_000));
-          const status = String(transaction.status ?? "SUBMITTED");
-          return {
-            id: String(transaction.id),
-            person: "Workspace member",
-            initials: "WM",
-            title: String(transaction.description ?? "Transaction approval"),
-            category: String(transaction.category ?? "Treasury"),
-            amount: new Intl.NumberFormat("en-IN", {
-              style: "currency",
-              currency: "INR",
-              maximumFractionDigits: 0,
-            }).format(amount),
-            age: ageHours < 24 ? `${ageHours} hours` : `${Math.round(ageHours / 24)} days`,
-            priority: ageHours >= 24 ? "High" : "Normal",
-            status: status === "APPROVED" ? "Approved" : "Awaiting review",
-            event:
-              ((transaction.account as Record<string, unknown> | undefined)?.name as
-                string | undefined) ?? "General operations",
-            budget: "Policy-linked workspace budget",
-            detail:
-              "Supporting evidence and approval history are available on the transaction record.",
-          } satisfies Approval;
-        });
-        setQueue(liveQueue);
-        setSelectedId(liveQueue[0].id);
-      })
-      .catch(() => undefined);
-    return () => {
-      active = false;
-    };
-  }, []);
-  const selected = useMemo(
-    () => queue.find((item) => item.id === selectedId) ?? queue[0],
-    [queue, selectedId],
+function dateLabel(value?: string | null) {
+  if (!value) return "Not recorded";
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? "Not recorded"
+    : new Intl.DateTimeFormat("en-IN", { dateStyle: "medium", timeStyle: "short" }).format(date);
+}
+
+function ageLabel(value?: string | null) {
+  if (!value) return "Not submitted";
+  const elapsed = Math.max(0, Date.now() - new Date(value).getTime());
+  const hours = Math.round(elapsed / 3_600_000);
+  const days = Math.round(hours / 24);
+  return hours < 24
+    ? String(hours) + " hour" + (hours === 1 ? "" : "s")
+    : String(days) + " day" + (days === 1 ? "" : "s");
+}
+
+function initials(name: string) {
+  return (
+    name
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((part) => part[0])
+      .join("")
+      .slice(0, 2)
+      .toUpperCase() || "—"
   );
-  const act = async (status: ApprovalStatus) => {
-    if (!selected) return;
-    setMessage(null);
-    const csrfResponse = await fetch("/api/auth/csrf", { cache: "no-store" });
-    const csrfPayload = (await csrfResponse.json().catch(() => null)) as {
-      data?: { token?: string };
-    } | null;
-    const decision =
-      status === "Approved" ? "APPROVED" : status === "Rejected" ? "REJECTED" : "REQUEST_CHANGES";
-    if (!csrfResponse.ok || !csrfPayload?.data?.token) {
-      setMessage("Your session could not issue an approval token.");
+}
+
+function requester(transaction: ApprovalTransaction) {
+  return transaction.submitter?.name || transaction.creator?.name || "Workspace member";
+}
+
+function decisionLabel(decision: Decision) {
+  return decision === "APPROVED"
+    ? "Approve request"
+    : decision === "REJECTED"
+      ? "Reject request"
+      : "Request changes";
+}
+
+export function ApprovalCenter({ canAct = false }: { canAct?: boolean }) {
+  const [queue, setQueue] = useState<ApprovalTransaction[]>([]);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [comment, setComment] = useState("");
+  const [actionOpen, setActionOpen] = useState<Decision | null>(null);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [newestFirst, setNewestFirst] = useState(true);
+
+  const load = useCallback(async () => {
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/approvals", { cache: "no-store" });
+      const payload = (await response.json().catch(() => null)) as ApiResponse | null;
+      if (!response.ok || !Array.isArray(payload?.data))
+        throw new Error(payload?.error?.message ?? "Approvals could not be loaded.");
+      setQueue(payload.data);
+      setSelectedId((current) =>
+        payload.data?.some((transaction) => transaction.id === current)
+          ? current
+          : (payload.data?.[0]?.id ?? null),
+      );
+    } catch (cause) {
+      setQueue([]);
+      setSelectedId(null);
+      setError(cause instanceof Error ? cause.message : "Approvals could not be loaded.");
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void load();
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, [load]);
+
+  const orderedQueue = useMemo(
+    () =>
+      [...queue].sort((left, right) => {
+        const first = new Date(left.submittedAt ?? left.createdAt).getTime();
+        const second = new Date(right.submittedAt ?? right.createdAt).getTime();
+        return newestFirst ? second - first : first - second;
+      }),
+    [newestFirst, queue],
+  );
+  const selected = orderedQueue.find((transaction) => transaction.id === selectedId) ?? null;
+
+  const act = async (decision: Decision) => {
+    if (!selected || saving) return;
+    if (decision !== "APPROVED" && !comment.trim()) {
+      setError(
+        decision === "REJECTED"
+          ? "A rejection requires a reason."
+          : "A request for changes requires a reason.",
+      );
       return;
     }
-    const response = await fetch("/api/approvals", {
-      method: "POST",
-      headers: { "content-type": "application/json", "x-csrf-token": csrfPayload.data.token },
-      body: JSON.stringify({ transactionId: selected.id, decision, comment: comment || undefined }),
-    });
-    if (!response.ok) {
+    setSaving(true);
+    setError("");
+    setMessage("");
+    try {
+      const csrfResponse = await fetch("/api/auth/csrf", { cache: "no-store" });
+      const csrfPayload = (await csrfResponse.json().catch(() => null)) as {
+        data?: { token?: string };
+        error?: { message?: string };
+      } | null;
+      const token = csrfPayload?.data?.token;
+      if (!csrfResponse.ok || !token)
+        throw new Error(
+          csrfPayload?.error?.message ?? "Your session could not issue an approval token.",
+        );
+      const response = await fetch("/api/approvals", {
+        method: "POST",
+        headers: { "content-type": "application/json", "x-csrf-token": token },
+        body: JSON.stringify({
+          transactionId: selected.id,
+          decision,
+          comment: comment.trim() || undefined,
+        }),
+      });
       const payload = (await response.json().catch(() => null)) as {
         error?: { message?: string };
       } | null;
-      setMessage(payload?.error?.message ?? "The approval could not be recorded.");
-      return;
+      if (!response.ok)
+        throw new Error(payload?.error?.message ?? "The approval could not be recorded.");
+      setComment("");
+      setActionOpen(null);
+      setMessage(decisionLabel(decision) + " recorded. The live approval queue was refreshed.");
+      await load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "The approval could not be recorded.");
+    } finally {
+      setSaving(false);
     }
-    setQueue((current) =>
-      current.map((item) => (item.id === selectedId ? { ...item, status } : item)),
-    );
-    setComment("");
-    setActionOpen(null);
-    setMessage("Decision recorded in the tenant audit history.");
   };
 
   return (
     <main className="approval-center">
       <header className="workspace-heading">
         <div>
-          <p className="eyebrow">Governance command center</p>
-          <h1>Decide with context, not guesswork.</h1>
-          <p>
-            Work through policy-aware decisions with the financial evidence, budget impact, and
-            approval history in view.
-          </p>
+          <p className="eyebrow">Club finances</p>
+          <h1>Approvals</h1>
+          <p>Review submitted transactions and their supporting documents.</p>
         </div>
         <div className="approval-heading-meta">
           <span>
-            <i /> {queue.filter((item) => item.status === "Awaiting review").length} waiting
+            <i /> {loading ? "Loading" : orderedQueue.length} waiting
           </span>
-          <small>Average decision time: 4.2 hr</small>
+          <small>{canAct ? "Review each request before deciding." : "Read-only overview"}</small>
         </div>
       </header>
       {message ? (
@@ -186,41 +216,76 @@ export function ApprovalCenter() {
           {message}
         </p>
       ) : null}
+      {error ? (
+        <p className="form-note" role="alert">
+          {error}
+        </p>
+      ) : null}
       <section className="approval-layout">
         <aside className="approval-queue">
           <header>
             <div>
               <h2>Approval queue</h2>
-              <p>Prioritized by value, policy, and age</p>
+              <p>Saved transactions awaiting review</p>
             </div>
-            <button type="button">Newest</button>
+            <button type="button" onClick={() => setNewestFirst((current) => !current)}>
+              {newestFirst ? "Newest" : "Oldest"}
+            </button>
           </header>
-          <div className="approval-queue-list">
-            {queue.map((item) => (
-              <button
-                className={`approval-queue-item${item.id === selectedId ? " selected" : ""}${item.status !== "Awaiting review" ? " resolved" : ""}`}
-                type="button"
-                key={item.id}
-                onClick={() => setSelectedId(item.id)}
-              >
-                <span className="approval-person">{item.initials}</span>
-                <span className="approval-queue-copy">
-                  <strong>{item.title}</strong>
-                  <small>
-                    {item.person} · {item.category}
-                  </small>
-                  <em>
-                    {item.priority === "High" ? "High priority" : "Standard review"} · {item.age}
-                  </em>
-                </span>
-                <span className="approval-queue-amount">{item.amount}</span>
-              </button>
-            ))}
-          </div>
+          {loading ? (
+            <p className="dashboard-load-state">
+              <RefreshCw className="portal-spinner" size={16} /> Loading saved approvals…
+            </p>
+          ) : null}
+          {!loading && !error ? (
+            <div className="approval-queue-list">
+              {orderedQueue.map((item) => {
+                const name = requester(item);
+                const submitted = item.submittedAt ?? item.createdAt;
+                return (
+                  <button
+                    className={"approval-queue-item" + (item.id === selectedId ? " selected" : "")}
+                    type="button"
+                    key={item.id}
+                    onClick={() => setSelectedId(item.id)}
+                  >
+                    <span className="approval-person">{initials(name)}</span>
+                    <span className="approval-queue-copy">
+                      <strong>{item.description}</strong>
+                      <small>
+                        {name} · {item.category}
+                      </small>
+                      <em>{ageLabel(submitted)} awaiting review</em>
+                    </span>
+                    <span className="approval-queue-amount">{amount(item.amount)}</span>
+                  </button>
+                );
+              })}
+              {!orderedQueue.length ? (
+                <div className="empty-state">
+                  <ShieldCheck size={20} />
+                  <strong>No approvals are waiting.</strong>
+                  <span>
+                    Submitted transactions will appear here when the active workspace has a pending
+                    decision.
+                  </span>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
           <footer>
             <span>
-              <ShieldCheck size={14} /> Policy checks enabled
+              <ShieldCheck size={14} /> Server policy checks enabled
             </span>
+            <button
+              type="button"
+              className="quiet-button"
+              onClick={() => void load()}
+              disabled={loading}
+            >
+              <RefreshCw size={13} />
+              Refresh
+            </button>
           </footer>
         </aside>
         {selected ? (
@@ -228,27 +293,28 @@ export function ApprovalCenter() {
             <header className="approval-detail-header">
               <div>
                 <p className="eyebrow">
-                  {selected.id} · {selected.category}
+                  {selected.referenceNumber} · {selected.category}
                 </p>
-                <h2>{selected.title}</h2>
+                <h2>{selected.description}</h2>
                 <p>
-                  Requested by {selected.person} · {selected.age} ago
+                  Requested by {requester(selected)} · submitted{" "}
+                  {dateLabel(selected.submittedAt ?? selected.createdAt)}
                 </p>
               </div>
-              <strong>{selected.amount}</strong>
+              <strong>{amount(selected.amount)}</strong>
             </header>
             <div className="approval-stat-row">
               <article>
-                <span>Budget impact</span>
-                <strong>{selected.budget}</strong>
+                <span>Budget</span>
+                <strong>{selected.budget?.name ?? "No linked budget"}</strong>
               </article>
               <article>
                 <span>Linked event</span>
-                <strong>{selected.event}</strong>
+                <strong>{selected.event?.name ?? "No linked event"}</strong>
               </article>
               <article>
-                <span>Workflow</span>
-                <strong>Treasurer → President</strong>
+                <span>Current status</span>
+                <strong>{selected.status.replaceAll("_", " ")}</strong>
               </article>
             </div>
             <section className="approval-evidence">
@@ -257,25 +323,24 @@ export function ApprovalCenter() {
                   <ReceiptText size={16} />
                   <span>Supporting evidence</span>
                 </div>
-                <button type="button">
-                  Open receipts <ChevronRight size={14} />
-                </button>
+                <Link href={"/dashboard/transactions/" + encodeURIComponent(selected.id)}>
+                  Open transaction <ChevronRight size={14} />
+                </Link>
               </div>
-              <p>{selected.detail}</p>
-              <div className="receipt-preview">
-                <FileText size={22} />
-                <span>
-                  <strong>travel-receipts.pdf</strong>
-                  <small>2 verified pages · uploaded today</small>
-                </span>
-                <button type="button">Preview</button>
-              </div>
+              <p>
+                {selected.attachments?.length
+                  ? String(selected.attachments.length) +
+                    " saved transaction attachment" +
+                    (selected.attachments.length === 1 ? " is" : "s are") +
+                    " available on the transaction record."
+                  : "No transaction attachments are saved for this request."}
+              </p>
             </section>
             <section className="approval-timeline">
               <div className="approval-section-title">
                 <div>
                   <Clock3 size={16} />
-                  <span>Approval timeline</span>
+                  <span>Recorded timeline</span>
                 </div>
               </div>
               <ol>
@@ -284,104 +349,155 @@ export function ApprovalCenter() {
                     <Check size={10} />
                   </i>
                   <div>
-                    <strong>Request submitted</strong>
-                    <small>Rahul added supporting receipts · 09 Aug, 08:40</small>
+                    <strong>Transaction submitted</strong>
+                    <small>{dateLabel(selected.submittedAt ?? selected.createdAt)}</small>
                   </div>
                 </li>
+                {(selected.approvals ?? []).map((approval) => (
+                  <li key={approval.id}>
+                    <i className="complete">
+                      <Check size={10} />
+                    </i>
+                    <div>
+                      <strong>
+                        {approval.action.replaceAll("_", " ")} by{" "}
+                        {approval.approver?.name || "workspace approver"}
+                      </strong>
+                      <small>
+                        {dateLabel(approval.actedAt)}
+                        {approval.comment ? " · " + approval.comment : ""}
+                      </small>
+                    </div>
+                  </li>
+                ))}
                 <li>
                   <i className="current" />
                   <div>
-                    <strong>Your review is next</strong>
-                    <small>The request passes amount and budget policy checks.</small>
-                  </div>
-                </li>
-                <li>
-                  <i />
-                  <div>
-                    <strong>President approval</strong>
-                    <small>Required because the request exceeds ₹5,000.</small>
+                    <strong>Current authorized review</strong>
+                    <small>The server determines who may take the next decision.</small>
                   </div>
                 </li>
               </ol>
             </section>
-            <section className="approval-comment">
-              <label htmlFor="approval-comment">
-                <MessageSquareText size={15} />
-                Decision note <small>Visible in the permanent audit history</small>
-              </label>
-              <textarea
-                id="approval-comment"
-                value={comment}
-                onChange={(event) => setComment(event.target.value)}
-                placeholder="Add context for the requester or future reviewers…"
-              />
-            </section>
-            <footer className="approval-actions">
-              <button
-                type="button"
-                className="button danger"
-                onClick={() => setActionOpen("reject")}
-              >
-                Reject
-              </button>
-              <button type="button" className="button" onClick={() => setActionOpen("changes")}>
-                Request changes
-              </button>
-              <button type="button" className="button primary" onClick={() => act("Approved")}>
-                <Check size={15} />
-                Approve request
-              </button>
-            </footer>
+            {canAct && (
+              <>
+                <section className="approval-comment">
+                  <label htmlFor="approval-comment">
+                    <MessageSquareText size={15} />
+                    Decision note <small>Required for a rejection or requested changes</small>
+                  </label>
+                  <textarea
+                    id="approval-comment"
+                    value={comment}
+                    onChange={(event) => setComment(event.target.value)}
+                    placeholder="Add decision context for the requester and audit history…"
+                  />
+                </section>
+                <footer className="approval-actions">
+                  <button
+                    type="button"
+                    className="button danger"
+                    disabled={saving}
+                    onClick={() => setActionOpen("REJECTED")}
+                  >
+                    Reject
+                  </button>
+                  <button
+                    type="button"
+                    className="button"
+                    disabled={saving}
+                    onClick={() => setActionOpen("REQUEST_CHANGES")}
+                  >
+                    Request changes
+                  </button>
+                  <button
+                    type="button"
+                    className="button primary"
+                    disabled={saving}
+                    onClick={() => setActionOpen("APPROVED")}
+                  >
+                    <Check size={15} />
+                    {saving ? "Recording…" : "Approve request"}
+                  </button>
+                </footer>
+              </>
+            )}
           </section>
-        ) : null}
+        ) : (
+          <section className="approval-detail">
+            <div className="empty-state">
+              <FileText size={22} />
+              <strong>
+                {loading
+                  ? "Loading approvals…"
+                  : error
+                    ? "Approvals are unavailable"
+                    : "No transaction selected"}
+              </strong>
+              <span>
+                {loading
+                  ? "Retrieving saved workspace decisions."
+                  : error
+                    ? "Refresh after resolving the workspace error."
+                    : "New submitted transactions will appear here."}
+              </span>
+            </div>
+          </section>
+        )}
       </section>
-      <AnimatePresence>
-        {actionOpen ? (
-          <motion.div
-            className="approval-modal-backdrop"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-          >
-            <motion.section
-              className="approval-modal"
-              initial={{ opacity: 0, y: 12, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.98 }}
+      {actionOpen && selected ? (
+        <Surface
+          kind="decision-panel"
+          title="Confirm decision"
+          close={() => {
+            if (!saving) setActionOpen(null);
+          }}
+        >
+          <section className="approval-modal">
+            {error && <p role="alert">{error}</p>}
+            <button
+              className="modal-close"
+              disabled={saving}
+              type="button"
+              onClick={() => setActionOpen(null)}
+              aria-label="Close"
             >
-              <button
-                className="modal-close"
-                type="button"
-                onClick={() => setActionOpen(null)}
-                aria-label="Close"
-              >
-                <X size={16} />
-              </button>
-              <p className="eyebrow">Confirm decision</p>
-              <h2>{actionOpen === "reject" ? "Reject this request?" : "Ask for changes?"}</h2>
-              <p>
-                {actionOpen === "reject"
-                  ? "A rejection must include a clear reason in the audit history."
-                  : "The requester will receive your note and can update the evidence before resubmitting."}
-              </p>
-              <textarea
-                value={comment}
-                onChange={(event) => setComment(event.target.value)}
-                placeholder="Explain the decision…"
-                autoFocus
-              />
-              <button
-                className="button primary"
-                type="button"
-                onClick={() => act(actionOpen === "reject" ? "Rejected" : "Changes requested")}
-              >
-                <Send size={14} />
-                Confirm and notify
-              </button>
-            </motion.section>
-          </motion.div>
-        ) : null}
-      </AnimatePresence>
+              <X size={16} />
+            </button>
+            <p className="eyebrow">Confirm decision</p>
+            <h2>
+              {actionOpen === "APPROVED"
+                ? "Approve this request?"
+                : actionOpen === "REJECTED"
+                  ? "Reject this request?"
+                  : "Request changes?"}
+            </h2>
+            <p>
+              {actionOpen === "APPROVED"
+                ? selected.description
+                : actionOpen === "REJECTED"
+                  ? "A clear reason is required and will be recorded in the audit history."
+                  : "Explain what must change before this request can be resubmitted."}
+            </p>
+            <textarea
+              aria-label="Decision note"
+              value={comment}
+              onChange={(event) => setComment(event.target.value)}
+              placeholder="Add a note…"
+              autoFocus
+            />
+            <button
+              className="button primary"
+              type="button"
+              disabled={saving || (actionOpen !== "APPROVED" && !comment.trim())}
+              onClick={() => void act(actionOpen)}
+            >
+              <Send size={14} />
+              {saving ? "Recording…" : "Confirm decision"}
+            </button>
+          </section>
+        </Surface>
+      ) : null}
     </main>
   );
 }

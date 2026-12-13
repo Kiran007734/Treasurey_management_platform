@@ -18,10 +18,13 @@ export function createBudget(context: TenantContext, input: { name: string; scop
 
 export function adjustBudget(context: TenantContext, input: { organizationId: string; oldAmount: MoneyInput; newAmount: MoneyInput; reason: string; approved: boolean }) {
   requirePermission(context, "budgets:update");
+  requirePermission(context, "budgets:approve");
   if (input.organizationId !== context.organizationId) throw new AppError("TENANT_MISMATCH", "Budget belongs to another workspace.");
   if (!input.reason.trim()) throw new AppError("VALIDATION", "Budget adjustments require a reason.");
   if (!input.approved) throw new AppError("BUSINESS_RULE", "Budget adjustments require approval before posting.");
-  return { ...input, adjustedBy: context.userId, createdAt: new Date() };
+  const oldAmount = assertPositiveMoney(input.oldAmount);
+  const newAmount = assertPositiveMoney(input.newAmount);
+  return { ...input, oldAmount, newAmount, adjustedBy: context.userId, createdAt: new Date() };
 }
 
 export function budgetAlert(utilization: number, threshold = 80) {

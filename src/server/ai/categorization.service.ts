@@ -10,6 +10,5 @@ export function suggestCategories(input: { description: string; merchant?: strin
   const matches = categoryRules.map((rule) => ({ category: rule.category, hits: rule.terms.filter((term) => text.includes(term)).length })).filter((match) => match.hits > 0).sort((a, b) => b.hits - a.hits);
   const fallback = input.historicalCategories?.[0] ?? "Operations";
   const suggested = matches[0]?.category ?? fallback;
-  const confidence = matches.length ? Math.min(0.96, 0.58 + matches[0].hits * 0.12) : 0.42;
-  return { suggestedCategory: suggested, confidence, alternatives: matches.slice(1, 4).map((match) => match.category), explanation: matches.length ? "Matched merchant and description terms from the category rule set." : "No strong merchant signal; using the workspace history fallback.", modelVersion: "rules-v1" };
+  return { suggestedCategory: suggested, alternatives: matches.slice(1, 4).map((match) => match.category), explanation: matches.length ? "Matched merchant and description terms from the category rule set." : "No strong merchant signal; using the workspace history fallback.", modelVersion: "rules-v1" };
 }

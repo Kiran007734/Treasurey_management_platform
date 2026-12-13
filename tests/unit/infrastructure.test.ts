@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { createRequire } from "node:module";
 import test from "node:test";
 import { contentHash, createSignedStorageToken, validateFile, verifySignedStorageToken } from "@/server/storage/storage.service";
 import { createPresignedS3Request } from "@/server/storage/s3.service";
@@ -7,9 +8,9 @@ import { renderNotificationTemplate } from "@/server/notifications/templates";
 import { createJob, markJobFailed, markJobProcessing, markJobSucceeded } from "@/server/jobs/job.service";
 import { signWebhook, verifyWebhookSignature, webhookEventForAudit } from "@/server/webhooks/webhook.service";
 import { decryptValue, encryptValue, rotateValue } from "@/server/security/encryption.service";
-import { chainAuditEntries, verifyAuditChain } from "@/server/security/audit-integrity.service";
+import { chainAuditEntries, verifyAuditChain, auditEntryHash } from "@/server/security/audit-integrity.service";
 import { detectThreats } from "@/server/security/threat-detection.service";
-import { backupChecksum, verifyBackup } from "@/server/security/backup.service";
+import { backupChecksum, backupPlans, verifyBackup } from "@/server/security/backup.service";
 import { suggestCategories } from "@/server/ai/categorization.service";
 import { matchBankLine } from "@/server/ai/reconciliation.service";
 import { buildForecastCurve, forecastBudgetRisk } from "@/server/ai/forecasting.service";
@@ -17,6 +18,12 @@ import { modelQuality } from "@/server/ai/model-monitoring.service";
 import { tenantSafeVectorSearch } from "@/server/ai/vector-search.service";
 import { dueTasks, taskScheduledFor } from "@/server/jobs/scheduler.service";
 import { authorizeWorkerHeaders } from "@/server/jobs/worker-auth.service";
+import { hasSensitiveIntegrationConfiguration, pendingIntegrationConnectionState, redactIntegrationConfig } from "@/server/integrations/integration.service";
+import { resolveRuntimeSecret } from "@/server/security/runtime-secrets";
+import { applicationBaseUrl } from "@/server/config/env";
+import { complianceControls } from "@/server/security/compliance.service";
+
+const require = createRequire(import.meta.url);
 
 const context = { organizationId: "11111111-1111-1111-1111-111111111111", userId: "22222222-2222-2222-2222-222222222222", role: "TREASURER" };
 
@@ -40,6 +47,24 @@ test("S3-compatible upload signatures bind the object key and content type", () 
   const checksummed = createPresignedS3Request({ ...input, checksumSha256: "a".repeat(64) });
   assert.equal(checksummed.headers["x-amz-meta-sha256"], "a".repeat(64));
   assert.match(checksummed.url, /X-Amz-SignedHeaders=content-type%3Bhost%3Bx-amz-meta-sha256/);
+});
+
+test("ExcelJS uses the supported UUID API for extended conditional formatting", () => {
+  const uuid = require("uuid") as { v4?: () => string };
+  assert.equal(typeof uuid.v4, "function");
+  const CfRuleExtXform = require("exceljs/lib/xlsx/xform/sheet/cf-ext/cf-rule-ext-xform");
+  const model: { type: string; custom: boolean; x14Id?: string } = { type: "iconSet", custom: true };
+  new CfRuleExtXform().prepare(model);
+  assert.ok(model.x14Id);
+  assert.match(model.x14Id, /^\{[0-9A-F-]{36}\}$/);
+});
+
+test("ExcelJS archive overrides produce a valid workbook", async () => {
+  const ExcelJS = require("exceljs") as { Workbook: new () => { addWorksheet: (name: string) => { addRow: (values: string[]) => void }; xlsx: { writeBuffer: () => Promise<ArrayBuffer> } } };
+  const workbook = new ExcelJS.Workbook();
+  workbook.addWorksheet("Probe").addRow(["FLOW", "archive chain"]);
+  const buffer = await workbook.xlsx.writeBuffer();
+  assert.ok(buffer.byteLength > 1_000);
 });
 
 test("notification templates and digest scheduling are deterministic", () => {
@@ -81,9 +106,17 @@ test("encryption supports authenticated decryption and key rotation", () => {
 test("audit chains, threat signals, and backup checks are verifiable", () => {
   const entries = chainAuditEntries([{ id: "1", organizationId: context.organizationId, action: "CREATE", resourceId: "doc-1", createdAt: new Date("2026-08-11T00:00:00.000Z") }, { id: "2", organizationId: context.organizationId, action: "VIEW", resourceId: "doc-1", createdAt: new Date("2026-08-11T00:01:00.000Z") }]);
   assert.equal(verifyAuditChain(entries), true);
+  const base = { id: "test", organizationId: context.organizationId, action: "CREATE", resourceId: "doc", createdAt: new Date() };
+  assert.equal(auditEntryHash({ ...base, metadata: { z: 1, a: { b: 2, a: 1 } } }),
+    auditEntryHash({ ...base, metadata: { a: { a: 1, b: 2 }, z: 1 } }));
+  assert.equal(verifyAuditChain([entries[0], { ...entries[1], previousHash: "changed" }]), false);
   assert.equal(detectThreats({ failedMfa: 5 })[0]?.severity, "CRITICAL");
   const checksum = backupChecksum("backup");
   assert.equal(verifyBackup({ content: "backup", expectedChecksum: checksum, encrypted: true }), true);
+  assert.equal(backupPlans.every((plan) => plan.verificationStatus === "NOT_VERIFIED"), true);
+  const controls = complianceControls({ mfaCoverage: null, auditCoverage: null, encryptedBackups: false, tenantIsolation: true, retentionDays: null });
+  assert.equal(controls.find((control) => control.id === "access-mfa")?.status, "REVIEW");
+  assert.equal(controls.find((control) => control.id === "backup-encryption")?.status, "MISSING");
 });
 
 test("AI suggestions and reconciliation remain explainable", () => {
@@ -112,4 +145,22 @@ test("scheduler windows and worker authentication are deterministic", () => {
   assert.equal(authorizeWorkerHeaders(new Headers({ "x-flow-worker-secret": "wrong" })), false);
   if (original === undefined) delete process.env.FLOW_WORKER_SECRET;
   else process.env.FLOW_WORKER_SECRET = original;
+});
+
+test("unverified integrations stay pending and configuration never exposes secret-shaped fields", () => {
+  const configuration = { endpoint: "https://provider.example.test", nested: { apiKey: "private", publicLabel: "FLOW" }, callbacks: [{ webhookSecret: "private" }] };
+  assert.equal(hasSensitiveIntegrationConfiguration(configuration), true);
+  assert.deepEqual(redactIntegrationConfig(configuration), { endpoint: "https://provider.example.test", nested: { apiKey: "[redacted]", publicLabel: "FLOW" }, callbacks: [{ webhookSecret: "[redacted]" }] });
+  assert.equal(pendingIntegrationConnectionState(true).status, "CONNECTING");
+  assert.match(pendingIntegrationConnectionState(true).lastError, /not validated/);
+  assert.match(pendingIntegrationConnectionState(false).lastError, /required/);
+});
+
+test("production runtime configuration never uses development fallbacks", () => {
+  assert.equal(resolveRuntimeSecret({ name: "TEST_SECRET", value: "configured", developmentFallback: "development", environment: "production" }), "configured");
+  assert.equal(resolveRuntimeSecret({ name: "TEST_SECRET", developmentFallback: "development", environment: "development" }), "development");
+  assert.throws(() => resolveRuntimeSecret({ name: "TEST_SECRET", developmentFallback: "development", environment: "production" }), /TEST_SECRET must be configured/);
+  assert.equal(applicationBaseUrl({ NEXT_PUBLIC_APP_URL: "https://flow.example.test/" }, "production"), "https://flow.example.test");
+  assert.equal(applicationBaseUrl({}, "development"), "http://localhost:3000");
+  assert.throws(() => applicationBaseUrl({}, "production"), /NEXT_PUBLIC_APP_URL must be configured/);
 });

@@ -1,5 +1,8 @@
+import { requirePage } from "@/server/auth/dashboard-access";
 import { DashboardHome } from "@/components/flow/DashboardHome";
 
-export default function HomePage() {
+export default async function HomePage() {
+  await requirePage("");
+
   return <DashboardHome />;
 }

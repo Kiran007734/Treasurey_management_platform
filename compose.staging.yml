@@ -1,0 +1,51 @@
+services:
+  postgres:
+    restart: unless-stopped
+  redis:
+    restart: unless-stopped
+  migrate:
+    build:
+      context: .
+      target: builder
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?Set the staging HTTPS origin}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Set the staging database connection}
+      DIRECT_URL: ${DIRECT_URL:?Set the direct staging database connection}
+    command: ["node", "node_modules/prisma/build/index.js", "migrate", "deploy"]
+    restart: "no"
+  monitor:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_APP_URL: ${NEXT_PUBLIC_APP_URL:?Set the staging HTTPS origin}
+    restart: unless-stopped
+    healthcheck:
+      disable: true
+    depends_on:
+      web:
+        condition: service_started
+    environment:
+      FLOW_ENVIRONMENT: staging
+      FLOW_MONITOR_SECRET: ${FLOW_MONITOR_SECRET:?Set independent monitor credentials}
+      FLOW_ALERT_WEBHOOK_URL: ${FLOW_ALERT_WEBHOOK_URL:?Set the private staging alert receiver}
+    command: ["node", "scripts/operations.mjs"]
+  web:
+    environment:
+      FLOW_ENVIRONMENT: staging
+      FLOW_MONITOR_SECRET: ${FLOW_MONITOR_SECRET:?Set independent monitor credentials}
+    restart: unless-stopped
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+  nginx:
+    restart: unless-stopped
+    ports:
+      - "443:443"
+    volumes:
+      - ./nginx/staging.conf:/etc/nginx/nginx.conf:ro
+      - ${FLOW_TLS_CERT_FILE:?Set the staging full-chain PEM path}:/etc/nginx/tls/fullchain.pem:ro
+      - ${FLOW_TLS_KEY_FILE:?Set the staging private key path}:/etc/nginx/tls/key.pem:ro

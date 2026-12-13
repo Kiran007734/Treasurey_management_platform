@@ -7,6 +7,6 @@ import { backupPlans, disasterRecoveryObjectives } from "@/server/security/backu
 export async function GET(request: NextRequest) {
   try {
     const context = await requireApiContext(request, { permission: "security:manage" });
-    return ok({ organizationId: context.organizationId, controls: complianceControls({ mfaCoverage: 100, auditCoverage: 100, encryptedBackups: true, tenantIsolation: true, retentionDays: 365 * 7 }), backupPlans, disasterRecoveryObjectives: disasterRecoveryObjectives() });
+    return ok({ organizationId: context.organizationId, controls: complianceControls({ mfaCoverage: null, auditCoverage: null, encryptedBackups: false, tenantIsolation: true, retentionDays: null }), backupPlans, disasterRecoveryObjectives: disasterRecoveryObjectives() });
   } catch (error) { return fail(error, 400); }
 }

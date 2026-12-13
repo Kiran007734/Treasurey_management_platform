@@ -2,6 +2,7 @@ import { AppError } from "@/server/errors/AppError";
 
 export type TenantContext = {
   organizationId: string;
+  organizationName?: string;
   userId: string;
   role: string;
   membershipId?: string;

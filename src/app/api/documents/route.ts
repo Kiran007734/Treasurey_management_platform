@@ -2,7 +2,7 @@ import { type NextRequest } from "next/server";
 import { z } from "zod";
 import { requireApiContext } from "@/server/api/guard";
 import { fail, ok } from "@/server/api/response";
-import { withDb } from "@/server/db/client";
+import { withDb, withDbTransaction } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
 import { buildDocumentDraft } from "@/server/documents/document.service";
 import { writeAuditLog } from "@/server/audit/audit.service";
@@ -21,7 +21,7 @@ const documentInput = z.object({
 
 export async function GET(request: NextRequest) {
   try {
-    const context = await requireApiContext(request, { permission: "documents:view" });
+    const context = await requireApiContext(request, { anyPermissions: ["documents:view", "documents:view:own"] });
     const query = request.nextUrl.searchParams;
     const status = query.get("status");
     const documentType = query.get("type");
@@ -30,8 +30,9 @@ export async function GET(request: NextRequest) {
     const tag = query.get("tag")?.trim();
     const uploaderId = query.get("uploaderId")?.trim();
     const search = query.get("search")?.trim();
-    const documents = await withDb((db) => delegate(db, "document").findMany({ where: { organizationId: context.organizationId, deletedAt: null, ...(status ? { status } : {}), ...(documentType ? { documentType } : {}), ...(folderId ? { folderId } : {}), ...(eventId ? { eventId } : {}), ...(uploaderId ? { uploadedBy: uploaderId } : {}), ...(tag ? { tags: { has: tag } } : {}), ...(search ? { OR: [{ fileName: { contains: search, mode: "insensitive" } }, { tags: { has: search } }] } : {}) }, orderBy: { createdAt: "desc" }, take: 100 }));
-    return ok(documents);
+    const documents = await withDb((db) => delegate(db, "document").findMany({ where: { organizationId: context.organizationId, deletedAt: null, ...(context.role === "MEMBER" ? { uploadedBy: context.userId } : {}), ...(status ? { status } : {}), ...(documentType ? { documentType } : {}), ...(folderId ? { folderId } : {}), ...(eventId ? { eventId } : {}), ...(uploaderId && context.role !== "MEMBER" ? { uploadedBy: uploaderId } : {}), ...(tag ? { tags: { has: tag } } : {}), ...(search ? { OR: [{ fileName: { contains: search, mode: "insensitive" } }, { tags: { has: search } }] } : {}) }, orderBy: [{ createdAt: "desc" }, {id:"asc"}], skip: Math.min(2147483647, Math.max(0, Number.parseInt(request.nextUrl.searchParams.get("offset") ?? "0", 10) || 0)), take: 101 }));
+    if(!Array.isArray(documents)) throw Error("Documents unavailable");
+    return ok(documents.slice(0,100),{headers:{"x-flow-more":String(documents.length>100)}});
   } catch (error) { return fail(error, 400); }
 }
 
@@ -54,9 +55,12 @@ export async function POST(request: NextRequest) {
       if (duplicate) return fail(new Error("A document with this content already exists in the workspace."), 409);
     }
     const draft = buildDocumentDraft(context, { documentId, fileName: parsed.data.fileName, mimeType: parsed.data.mimeType, fileSize: parsed.data.fileSize, documentType: parsed.data.documentType, folderId: parsed.data.folderId ?? undefined, tags: parsed.data.tags });
-    const document = await withDb((db) => delegate(db, "document").create({ data: { ...draft, fileHash: parsed.data.fileHash ?? draft.fileHash, eventId: parsed.data.eventId ?? null, metadata: parsed.data.metadata, fileUrl: "pending://" + draft.storageKey } }));
-    await withDb((db) => delegate(db, "documentVersion").create({ data: { organizationId: context.organizationId, documentId, version: 1, storageKey: draft.storageKey, fileHash: parsed.data.fileHash ?? draft.fileHash, fileSize: draft.fileSize, mimeType: draft.mimeType, uploadedBy: context.userId } }));
-    await withDb((db) => delegate(db, "documentAccessLog").create({ data: { organizationId: context.organizationId, documentId, userId: context.userId, action: "UPLOAD" } }));
+    const document = await withDbTransaction(async (db) => {
+      const created = await delegate(db, "document").create({ data: { id: documentId, ...draft, fileHash: parsed.data.fileHash ?? draft.fileHash, eventId: parsed.data.eventId ?? null, metadata: parsed.data.metadata, fileUrl: "pending://" + draft.storageKey } });
+      await delegate(db, "documentVersion").create({ data: { organizationId: context.organizationId, documentId, version: 1, storageKey: draft.storageKey, fileHash: parsed.data.fileHash ?? draft.fileHash, fileSize: draft.fileSize, mimeType: draft.mimeType, uploadedBy: context.userId } });
+      await delegate(db, "documentAccessLog").create({ data: { organizationId: context.organizationId, documentId, userId: context.userId, action: "UPLOAD" } });
+      return created;
+    });
     await writeAuditLog(context, { resourceType: "DOCUMENT", resourceId: documentId, action: "DOCUMENT_UPLOAD_REGISTERED", metadata: { fileName: draft.fileName, documentType: parsed.data.documentType } });
     return ok(document, { status: 201 });
   } catch (error) { return fail(error, 400); }

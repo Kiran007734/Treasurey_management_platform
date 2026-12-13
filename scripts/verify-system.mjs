@@ -1,11 +1,14 @@
-import { execSync } from 'child_process';
-import { readFileSync, existsSync } from 'fs';
+import { execFileSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import dotenv from 'dotenv';
+import { PrismaClient } from '@prisma/client';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
+dotenv.config({ path: path.join(rootDir, '.env') });
 
 const colors = {
   reset: '\x1b[0m',
@@ -21,22 +24,22 @@ console.log(`==========================================${colors.reset}\n`);
 
 let hasErrors = false;
 
-function check(name, test) {
+async function check(name, test) {
   process.stdout.write(`Checking ${name}... `);
   try {
-    const result = test();
+    const result = await test();
     console.log(`${colors.green}OK${result ? ` (${result})` : ''}${colors.reset}`);
     return true;
-  } catch (error) {
+  } catch {
     console.log(`${colors.red}FAILED${colors.reset}`);
-    console.log(`${colors.yellow}  -> ${error.message}${colors.reset}`);
+    console.log(`${colors.yellow}  -> Check failed. Verify the local setup for this check; sensitive connection details are omitted.${colors.reset}`);
     hasErrors = true;
     return false;
   }
 }
 
 // 1. Node.js Environment
-check('Node.js version', () => {
+await check('Node.js version', () => {
   const version = process.version;
   const major = parseInt(version.slice(1).split('.')[0], 10);
   if (major < 18) throw new Error(`Node.js v18+ required, found ${version}`);
@@ -44,7 +47,7 @@ check('Node.js version', () => {
 });
 
 // 2. Dependencies
-check('NPM dependencies', () => {
+await check('NPM dependencies', () => {
   if (!existsSync(path.join(rootDir, 'node_modules'))) {
     throw new Error('node_modules not found. Run npm install.');
   }
@@ -52,17 +55,14 @@ check('NPM dependencies', () => {
 });
 
 // 3. Environment Variables
-check('Environment configuration (.env)', () => {
-  if (!existsSync(path.join(rootDir, '.env'))) {
-    throw new Error('.env file missing. Run setup scripts or copy .env.example.');
-  }
-  const envContent = readFileSync(path.join(rootDir, '.env'), 'utf-8');
-  if (!envContent.includes('DATABASE_URL=')) throw new Error('DATABASE_URL is missing in .env');
-  return 'configured';
+await check('Environment configuration (.env)', () => {
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL is missing.');
+  if (!process.env.DIRECT_URL) throw new Error('DIRECT_URL is missing.');
+  return existsSync(path.join(rootDir, '.env')) ? 'configured' : 'configured from process environment';
 });
 
 // 4. Prisma Client
-check('Prisma Client', () => {
+await check('Prisma Client', () => {
   if (!existsSync(path.join(rootDir, 'node_modules', '@prisma', 'client'))) {
     throw new Error('Prisma client not generated. Run npm run db:generate.');
   }
@@ -70,32 +70,25 @@ check('Prisma Client', () => {
 });
 
 // 5. Database Connection (via Prisma)
-check('Database connection', () => {
+await check('Database connection', async () => {
+  const client = new PrismaClient();
   try {
-    execSync('npx prisma db execute --stdin --url="$DATABASE_URL"', { 
-      input: 'SELECT 1;', 
-      stdio: 'pipe', 
-      cwd: rootDir,
-      env: { ...process.env, ...require('dotenv').config({ path: path.join(rootDir, '.env') }).parsed }
-    });
+    await client.$queryRaw`SELECT 1`;
     return 'connected';
-  } catch (error) {
-    throw new Error('Could not connect to database. Ensure PostgreSQL is running and DATABASE_URL is correct.');
+  } finally {
+    await client.$disconnect();
   }
 });
 
 // 6. Prisma Migrations
-check('Database schema (Migrations)', () => {
-  try {
-    execSync('npx prisma migrate status', { 
-      stdio: 'pipe', 
-      cwd: rootDir,
-      env: { ...process.env, ...require('dotenv').config({ path: path.join(rootDir, '.env') }).parsed }
-    });
-    return 'up to date';
-  } catch (error) {
-    throw new Error('Database schema is out of sync. Run npm run db:migrate.');
-  }
+await check('Database schema (Migrations)', () => {
+  const prismaCli = path.join(rootDir, 'node_modules', 'prisma', 'build', 'index.js');
+  execFileSync(process.execPath, [prismaCli, 'migrate', 'status'], {
+    cwd: rootDir,
+    env: process.env,
+    stdio: 'ignore',
+  });
+  return 'up to date';
 });
 
 console.log(`\n${colors.cyan}==========================================${colors.reset}`);

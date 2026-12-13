@@ -1,2 +1,7 @@
-import { SectionPage } from "@/components/flow/SectionPage";
-export default function ProfilePage() { return <SectionPage title="Your profile" description="Update your personal details, notification preferences, and active sessions." />; }
+import { requirePage } from "@/server/auth/dashboard-access";
+import { ProfileWorkspace } from "@/components/flow/workspace/ProfileWorkspace";
+import { isAuthConfigured } from "@/server/auth/config";
+export default async function ProfilePage() {
+  await requirePage("profile");
+  return <ProfileWorkspace authConfigured={isAuthConfigured()} />;
+}

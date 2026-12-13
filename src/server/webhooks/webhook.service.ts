@@ -1,3 +1,4 @@
+import { jobRetryDelay } from "../jobs/job.service";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { withDb, withDbTransaction } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
@@ -19,7 +20,7 @@ export function verifyWebhookSignature(input: { secret: string; event: WebhookEv
 }
 
 export function webhookRetryDelay(attempt: number, baseMs = 30_000, maxMs = 86_400_000) {
-  return Math.min(maxMs, baseMs * Math.pow(2, Math.max(0, attempt - 1)));
+  return jobRetryDelay(attempt, baseMs, maxMs);
 }
 
 export function webhookEventForAudit(input: { resourceType: string; action: string }): WebhookEvent | undefined {

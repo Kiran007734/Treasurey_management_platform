@@ -30,10 +30,15 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm audit --omit=dev --audit-level=critical
       - run: npm run db:validate
       - run: npm run db:generate
       - run: npm run db:migrate:deploy
+      - run: npm run verify
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test
       - run: npm run build
+      - run: npm run smoke:standalone
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e

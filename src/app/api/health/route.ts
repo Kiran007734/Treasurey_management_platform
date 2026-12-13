@@ -1,4 +1,8 @@
+import type { PrismaClient } from "@prisma/client";
+import { getDb } from "@/server/db/client";
 import { NextResponse } from "next/server";
+import { emailTransportConfigured } from "@/server/notifications/email-transport";
+import { isAuthConfigured } from "@/server/auth/config";
 
 export async function GET() {
   let database: "connected" | "unavailable" | "unconfigured" = "unconfigured";
@@ -8,24 +12,16 @@ export async function GET() {
   if (process.env.DATABASE_URL) {
     const start = Date.now();
     try {
-      // Dynamic require keeps Prisma off the edge runtime and avoids
-      // import-time connection errors when DATABASE_URL is missing.
-      // eslint-disable-next-line @typescript-eslint/no-require-imports
-      const { PrismaClient } = require("@prisma/client") as {
-        PrismaClient: new () => { $queryRaw: (query: TemplateStringsArray) => Promise<unknown>; $disconnect: () => Promise<void> };
-      };
-      const prisma = new PrismaClient();
+      const prisma = getDb() as unknown as PrismaClient;
       await prisma.$queryRaw`SELECT 1`;
-      await prisma.$disconnect();
       databaseLatencyMs = Date.now() - start;
       database = "connected";
-    } catch (error) {
+    } catch {
       databaseLatencyMs = Date.now() - start;
       database = "unavailable";
-      databaseError =
-        process.env.NODE_ENV === "development"
-          ? String(error instanceof Error ? error.message : error).slice(0, 200)
-          : "Database unavailable";
+      // Prisma connection errors can contain the full database URL. Keep health
+      // output useful without echoing credentials into a browser response.
+      databaseError = "Database unavailable";
     }
   }
 
@@ -45,17 +41,13 @@ export async function GET() {
           ...(databaseError ? { error: databaseError } : {}),
         },
         auth: {
-          status: process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY
-            ? "clerk"
-            : process.env.FLOW_DEV_AUTH === "true"
-              ? "dev-bypass"
-              : "unconfigured",
+          status: isAuthConfigured() ? "better-auth" : "unconfigured",
         },
         storage: {
           status: process.env.S3_ENDPOINT ? "configured" : "unconfigured",
         },
         email: {
-          status: process.env.RESEND_API_KEY ? "configured" : "unconfigured",
+          status: emailTransportConfigured() ? "configured" : "unconfigured",
         },
       },
     },

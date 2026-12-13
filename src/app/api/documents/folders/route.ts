@@ -4,6 +4,7 @@ import { requireApiContext } from "@/server/api/guard";
 import { fail, ok } from "@/server/api/response";
 import { withDb } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
+import { writeAuditLog } from "@/server/audit/audit.service";
 
 const folderInput = z.object({ name: z.string().trim().min(1).max(80).refine((value) => !/[\\/]/.test(value) && value !== "." && value !== "..", "Folder name cannot contain a path."), parentId: z.string().uuid().nullable().optional() });
 
@@ -26,6 +27,7 @@ export async function POST(request: NextRequest) {
       path = String((parent as { path: string }).path) + "/" + parsed.data.name;
     }
     const folder = await withDb((db) => delegate(db, "documentFolder").create({ data: { organizationId: context.organizationId, createdBy: context.userId, parentId: parsed.data.parentId ?? null, name: parsed.data.name, path } }));
+    await writeAuditLog(context, { resourceType: "DOCUMENT", resourceId: (folder as { id: string }).id, action: "DOCUMENT_FOLDER_CREATED", metadata: { name: parsed.data.name, parentId: parsed.data.parentId ?? null } });
     return ok(folder, { status: 201 });
   } catch (error) { return fail(error, 400); }
 }

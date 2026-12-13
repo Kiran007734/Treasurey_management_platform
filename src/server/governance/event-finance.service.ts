@@ -3,6 +3,23 @@ import { requirePermission } from "@/server/permissions/rbac";
 import type { TenantContext } from "@/server/tenant/context";
 import { toMinorUnits, type MoneyInput } from "@/server/treasury/money";
 
+export type EventStatus = "PLANNING" | "APPROVED" | "ACTIVE" | "COMPLETED" | "CANCELLED";
+export type EventAction = "APPROVE" | "ACTIVATE" | "COMPLETE" | "CANCEL";
+
+const eventTransitions: Record<EventStatus, Partial<Record<EventAction, EventStatus>>> = {
+  PLANNING: { APPROVE: "APPROVED", CANCEL: "CANCELLED" },
+  APPROVED: { ACTIVATE: "ACTIVE", CANCEL: "CANCELLED" },
+  ACTIVE: { COMPLETE: "COMPLETED", CANCEL: "CANCELLED" },
+  COMPLETED: {},
+  CANCELLED: {},
+};
+
+export function assertEventTransition(status: EventStatus, action: EventAction) {
+  const next = eventTransitions[status]?.[action];
+  if (!next) throw new AppError("BUSINESS_RULE", `Cannot ${action.toLowerCase()} a ${status.toLowerCase()} event.`);
+  return next;
+}
+
 export function calculateEventSummary(input: { budget: MoneyInput; income: MoneyInput; expense: MoneyInput }) {
   const budget = toMinorUnits(input.budget); const income = toMinorUnits(input.income); const expense = toMinorUnits(input.expense);
   return { budget, income, expense, profitLoss: income - expense, variance: budget - expense };

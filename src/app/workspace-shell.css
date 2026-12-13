@@ -1,0 +1,646 @@
+/* Shared workspace surfaces. The public portal retains its separate brand sheet. */
+.flow-shell,
+.flow-dialog,
+.route-message {
+  --radius: 14px;
+  --space: 8px;
+  --elevation: 0 2px 5px #10204606, 0 1px 2px #10204605;
+  --muted: #54647c;
+  --muted-dark: #4f5f77;
+  --text-subtle: #56667c;
+  --green-dark: #087454;
+  --line: #dfe5ec;
+  --surface-soft: #f4f7fa;
+  --surface-raised: var(--surface);
+  --gutter: clamp(18px, 3vw, 44px);
+  font-variant-numeric: tabular-nums;
+}
+.flow-shell .flow-sidebar {
+  height: 100dvh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #455474 transparent;
+}
+.flow-sidebar > * {
+  flex-shrink: 0;
+}
+.flow-sidebar .brand {
+  padding-block: 21px;
+}
+.flow-sidebar .sidebar-collapse {
+  top: 18px;
+  width: 34px;
+  height: 34px;
+}
+.flow-sidebar .nav-item {
+  color: #c6cfe3;
+  font-size: 13px;
+  font-weight: 500;
+  min-height: 39px;
+}
+.flow-sidebar .nav-item.active {
+  background: #1f3053;
+  color: white;
+  font-weight: 650;
+}
+.flow-sidebar .nav-item.active .nav-icon {
+  color: #63e3ba;
+}
+.flow-sidebar .nav-label,
+.flow-sidebar .workspace-label {
+  color: #a4b3ce;
+  font-size: 10px;
+}
+.flow-sidebar .security-card {
+  display: none;
+}
+.flow-sidebar .flow-signout {
+  background: transparent;
+  color: #d2dcee;
+  border-color: #344366;
+  font-size: 12px;
+}
+.flow-sidebar .profile-copy,
+.flow-sidebar .workspace-name {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.flow-shell .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 8;
+  height: 66px;
+  padding-inline: var(--gutter);
+  background: var(--surface);
+  gap: 12px;
+}
+.topbar .breadcrumbs {
+  min-width: 0;
+  font-size: 13px;
+  color: var(--muted);
+}
+.breadcrumbs a,
+.breadcrumbs strong {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.breadcrumbs a:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}
+.topbar .global-search {
+  height: 38px;
+  width: min(240px, 23vw);
+  font-size: 13px;
+  background: var(--surface-soft);
+}
+.topbar .top-actions {
+  gap: 9px;
+}
+.topbar .top-avatar,
+.topbar .top-action,
+.mobile-toggle {
+  height: 38px;
+  width: 38px;
+}
+.topbar .top-action,
+.mobile-toggle {
+  background: var(--surface);
+  color: var(--muted);
+}
+.topbar svg {
+  width: 17px;
+  height: 17px;
+}
+.mobile-toggle {
+  display: none;
+}
+.skip-flow {
+  position: fixed;
+  top: -100px;
+  left: 12px;
+  background: white;
+  color: #142444;
+  padding: 12px;
+  z-index: 100;
+}
+.skip-flow:focus {
+  top: 10px;
+}
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 3px solid #327be2 !important;
+  outline-offset: 2px;
+}
+#flow-content {
+  outline: none;
+}
+.flow-main
+  :is(.workspace-page, .page-content, .approval-center, .transaction-form-page, .detail-workspace) {
+  padding: clamp(22px, 2.5vw, 38px) var(--gutter) 56px;
+  max-width: 1460px;
+  margin-inline: auto;
+}
+.flow-shell :is(.page-heading, .workspace-heading, .detail-heading) h1 {
+  font-size: clamp(24px, 2.2vw, 32px);
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+.flow-shell :is(.page-heading, .workspace-heading, .detail-heading) p:not(.eyebrow) {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.flow-shell .eyebrow {
+  color: var(--green-dark);
+  font-size: 11px;
+  letter-spacing: 0.1em;
+}
+.flow-main :is(.panel, .workspace-card, .stat-card, .metric-card, .approval-layout) {
+  border-radius: var(--radius);
+  box-shadow: var(--elevation);
+  border-color: var(--line);
+  min-width: 0;
+}
+.flow-main :is(.stat-card, .metric-card) {
+  padding: clamp(15px, 1.4vw, 23px);
+  background: var(--surface);
+  overflow-wrap: anywhere;
+}
+.flow-main .stat-card::after {
+  display: none;
+}
+.flow-main
+  :is(
+    .stat-top,
+    .metric-card > span,
+    .panel-subtitle,
+    .stat-meta,
+    .panel-link,
+    .data-table td,
+    .quiet-button,
+    .filter-bar,
+    .form-note,
+    .table-footer
+  ) {
+  font-size: 13px;
+  line-height: 1.5;
+}
+.flow-main :is(.stat-value, .metric-card > strong) {
+  letter-spacing: -0.035em;
+  font-size: clamp(20px, 1.9vw, 29px);
+}
+.flow-main .stat-meta,
+.flow-main .panel-subtitle,
+.flow-main .stat-top {
+  color: var(--muted);
+}
+.flow-main .stat-icon {
+  width: 31px;
+  height: 31px;
+  border-radius: 9px;
+}
+.flow-main .panel-title {
+  font-size: 16px;
+}
+.flow-shell :is(.button, .quiet-button, .row-action, .detail-tabs button, .table-footer button) {
+  min-height: 38px;
+  font-size: 13px;
+  white-space: normal;
+  line-height: 1.35;
+}
+.flow-shell .button.primary,
+.route-message .button.primary {
+  background: #087658;
+  color: white;
+  border-color: #087658;
+}
+.flow-shell .button.primary:hover {
+  background: #075e47;
+}
+.flow-shell button:disabled {
+  opacity: 0.58;
+  cursor: not-allowed;
+}
+.flow-shell :where(input, select, textarea):not([type="checkbox"], [type="radio"]) {
+  max-width: 100%;
+  min-width: 0;
+  font-size: 14px;
+}
+.flow-shell
+  :is(
+    .heading-actions,
+    .workspace-heading-actions,
+    .table-footer,
+    .admin-row-actions,
+    .approval-actions,
+    .detail-tabs
+  ) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space);
+}
+.flow-shell .dues-summary {
+  color: var(--green-dark);
+  background: var(--green-tint);
+  padding: 10px 14px;
+  height: auto;
+}
+.flow-main .data-table-wrap {
+  max-width: 100%;
+  overflow: auto;
+}
+.flow-main .data-table th {
+  font-size: 11px;
+  letter-spacing: 0.055em;
+}
+.flow-main .data-table tbody tr:hover {
+  background: var(--surface-soft);
+}
+.table-footer nav button {
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.flow-shell .empty-state {
+  padding: 32px 20px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.flow-shell .form-note[role] {
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: #e6f6f0;
+  color: #09593f;
+  overflow-wrap: anywhere;
+}
+.flow-shell .form-note[role="alert"] {
+  background: #fff1f0;
+  color: #992f2d;
+}
+.flow-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  max-width: calc(100vw - 24px);
+  width: min(500px, 95vw);
+  max-height: 90dvh;
+  border: 0;
+  padding: 0;
+  border-radius: 16px;
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 20px 64px #0b163333;
+  overscroll-behavior: contain;
+}
+.flow-dialog::backdrop {
+  background: #09163370;
+}
+body:has(.flow-dialog[open]) {
+  overflow: hidden;
+}
+.flow-dialog :is(.command-palette, .notification-drawer, .approval-modal, .record-drawer) {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  max-height: none;
+  margin: 0;
+  box-shadow: none;
+  transform: none;
+}
+.flow-dialog .record-drawer {
+  padding: 34px 22px;
+}
+.flow-dialog.search-panel {
+  margin-top: 9dvh;
+  width: 620px;
+}
+.flow-dialog .command-list {
+  max-height: 60dvh;
+}
+.flow-dialog .command-search input {
+  min-width: 0;
+  font-size: 16px;
+}
+.flow-dialog .command-item strong {
+  font-size: 14px;
+}
+.flow-dialog .command-item small {
+  font-size: 12px;
+}
+.flow-dialog:is(.profile-panel, .inbox-panel) {
+  margin: 72px 12px auto auto;
+  width: 365px;
+  max-height: calc(100dvh - 86px);
+}
+.profile-panel section {
+  padding: 20px;
+  display: grid;
+  gap: 7px;
+  overflow-wrap: anywhere;
+}
+.profile-panel section > button:first-child {
+  position: absolute;
+  right: 14px;
+  top: 14px;
+  padding: 8px;
+}
+.profile-panel strong {
+  padding-right: 35px;
+}
+.profile-panel small,
+.profile-panel p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.profile-panel a,
+.profile-panel .flow-signout {
+  margin: 0;
+  padding: 11px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 550;
+}
+.profile-panel a:hover {
+  background: var(--surface-soft);
+}
+.flow-dialog.mobile-nav {
+  margin: 0 auto 0 0;
+  height: 100dvh;
+  max-height: none;
+  width: min(310px, 88vw);
+  border-radius: 0 16px 16px 0;
+}
+.mobile-nav .flow-sidebar {
+  position: relative;
+  width: 100%;
+}
+.mobile-nav
+  .flow-sidebar
+  :is(
+    .brand-name,
+    .nav-label,
+    .profile-copy,
+    .workspace-switcher,
+    .nav-item span,
+    .flow-signout span
+  ) {
+  display: block;
+}
+.mobile-nav .flow-sidebar .brand,
+.mobile-nav .flow-sidebar .nav-item,
+.mobile-nav .flow-sidebar .flow-signout {
+  justify-content: flex-start;
+  padding-inline: 18px;
+}
+.mobile-nav .flow-sidebar .sidebar-collapse {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  top: 14px;
+}
+.route-message {
+  width: min(440px, 92vw);
+  margin: 15vh auto;
+  background: var(--surface);
+  padding: 32px;
+  border-radius: 18px;
+  box-shadow: var(--elevation);
+}
+.route-message h1 {
+  font-weight: 700;
+  font-size: 25px;
+  margin-block: 18px 8px;
+}
+.route-message p {
+  margin-bottom: 22px;
+  color: var(--muted);
+}
+.flow-loading {
+  padding: var(--gutter);
+  color: var(--muted);
+}
+.flow-loading i {
+  display: block;
+  height: 90px;
+  margin-top: 16px;
+  border-radius: 14px;
+  background: var(--line);
+  animation: flow-wait 1s alternate infinite;
+}
+@keyframes flow-wait {
+  to {
+    opacity: 0.4;
+  }
+}
+@media (max-width: 1024px) {
+  .flow-shell > .flow-sidebar {
+    display: none;
+  }
+  .flow-shell .flow-main {
+    width: 100%;
+    margin: 0;
+  }
+  .topbar .mobile-toggle {
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+  .flow-main .content-grid,
+  .flow-main .lower-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 760px) {
+  .flow-shell .topbar {
+    height: 60px;
+    padding-inline: 9px;
+    gap: 5px;
+  }
+  .topbar .breadcrumbs {
+    display: flex;
+    flex: 1;
+  }
+  .breadcrumbs > a,
+  .breadcrumbs > span {
+    display: none;
+  }
+  .topbar .top-actions {
+    gap: 2px;
+  }
+  .topbar .global-search {
+    width: 40px;
+    background: transparent;
+    border: 0;
+  }
+  .topbar :is(.top-action, .mobile-toggle, .global-search),
+  .flow-shell :is(.nav-item, .button, .quiet-button, .detail-tabs button, .row-action) {
+    min-height: 42px;
+    min-width: 40px;
+  }
+  .flow-main :is(.stats-grid, .stats-grid.club-totals, .metric-grid) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .flow-main :is(.stat-card, .metric-card) {
+    padding: 13px;
+  }
+  .stat-card .stat-icon {
+    display: none;
+  }
+  .flow-main :is(.stat-top, .stat-meta) {
+    font-size: 12px;
+  }
+  .flow-shell :is(.workspace-heading, .page-heading, .filter-bar, .table-card-header) {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .flow-shell :is(input, textarea, select):not([type="checkbox"], [type="radio"]) {
+    font-size: 16px;
+  }
+  .flow-main
+    :is(
+      .workspace-card,
+      .panel,
+      .workspace-heading,
+      .page-heading,
+      .table-footer,
+      .approval-detail,
+      .workspace-heading-actions
+    ) {
+    overflow-wrap: anywhere;
+  }
+  .flow-dialog .command-item-meta {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.flow-shell .empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 7px;
+  line-height: 1.5;
+  min-height: 155px;
+  justify-content: center;
+}
+.flow-shell .empty-state strong {
+  color: var(--ink);
+  font-size: 15px;
+}
+.flow-shell .empty-state a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--green-dark);
+  font-weight: 650;
+}
+.flow-main .heading-actions .button:first-child {
+  display: inline-flex;
+}
+.flow-main .heading-actions .button {
+  height: auto;
+  padding-block: 10px;
+}
+.flow-shell .profile-copy small {
+  display: block;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.flow-shell .profile {
+  min-width: 0;
+}
+.flow-shell .flow-sidebar .profile-copy {
+  flex: 1;
+}
+.flow-shell .flow-sidebar .profile-copy strong {
+  overflow-wrap: anywhere;
+}
+.flow-shell .topbar .breadcrumbs {
+  display: flex;
+}
+.flow-shell .nav-list {
+  margin-bottom: 15px;
+}
+.flow-shell .flow-sidebar .brand-mark {
+  letter-spacing: 0;
+  padding-right: 0;
+}
+.flow-shell .flow-sidebar .brand-name {
+  letter-spacing: -0.04em;
+}
+.flow-main .dashboard-event-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 21px;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.flow-main .dashboard-event-list small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.flow-main .panel:has(.empty-state) {
+  display: flex;
+  flex-direction: column;
+}
+.flow-main .panel > .empty-state {
+  flex: 1;
+}
+.dark .flow-shell,
+.dark .flow-dialog {
+  --muted: #bac6da;
+  --muted-dark: #c5cfe0;
+  --line: #36445a;
+  --green-dark: #68deb5;
+  --surface-soft: #1c2940;
+  --text-subtle: #b6c0d2;
+}
+.dark .flow-dialog :is(.command-palette, .notification-drawer, .approval-modal, .record-drawer) {
+  background: var(--surface);
+}
+@media (max-width: 760px) {
+  .flow-shell .flow-main .heading-actions {
+    margin-top: 13px;
+  }
+  .flow-main .dues-summary {
+    width: 100%;
+  }
+  .flow-shell .topbar .breadcrumbs > strong {
+    font-size: 12px;
+  }
+  .flow-shell .topbar .breadcrumbs > a,
+  .flow-shell .topbar .breadcrumbs > span {
+    display: none;
+  }
+}
+
+.flow-shell .topbar .top-actions {
+  width: auto;
+  flex: none;
+}
+.flow-shell label.button:focus-within {
+  outline: 3px solid #327be2;
+  outline-offset: 2px;
+}

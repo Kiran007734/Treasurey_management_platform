@@ -1,5 +1,5 @@
 import { type NextRequest } from "next/server";
-import { requireApiContext } from "@/server/api/guard";
+import { requirePlatformAdmin } from "@/server/api/platform-guard";
 import { fail, ok } from "@/server/api/response";
 import { withDb } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
@@ -12,7 +12,7 @@ const income = new Set(["INCOME", "SPONSORSHIP_RECEIPT", "MEMBERSHIP_COLLECTION"
 
 export async function GET(request: NextRequest) {
   try {
-    await requireApiContext(request, { permission: "audit:view", roles: ["PLATFORM_ADMIN"] });
+    await requirePlatformAdmin(request, "platform:analytics:read");
     const institution = request.nextUrl.searchParams.get("institution")?.trim();
     const organizations = await withDb((db) => delegate(db, "organization").findMany({ where: { deletedAt: null, ...(institution ? { institution } : {}) }, select: { id: true, name: true, institution: true, status: true }, orderBy: { name: "asc" }, take: 500 })) as OrganizationRow[];
     const summaries = await Promise.all(organizations.map(async (organization) => {

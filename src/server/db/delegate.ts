@@ -6,6 +6,7 @@ export type QueryDelegate = {
   findFirst(args: QueryArgs): Promise<unknown>;
   findMany(args?: QueryArgs): Promise<unknown>;
   create(args: QueryArgs): Promise<unknown>;
+  createMany(args: QueryArgs): Promise<{ count: number }>;
   update(args: QueryArgs): Promise<unknown>;
   updateMany?(args: QueryArgs): Promise<{ count: number }>;
   deleteMany?(args: QueryArgs): Promise<{ count: number }>;

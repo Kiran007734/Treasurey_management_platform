@@ -17,7 +17,7 @@ const actionInput = z.object({ id: z.string().uuid(), action: z.enum(["ACCEPT", 
 export async function GET(request: NextRequest) {
   try {
     const context = await requireApiContext(request, { permission: "reports:view" });
-    const insights = await withDb((db) => delegate(db, "aIInsight").findMany({ where: { organizationId: context.organizationId }, orderBy: { generatedAt: "desc" }, take: 200 }));
+    const insights = await withDb((db) => delegate(db, "aIInsight").findMany({ where: { organizationId: context.organizationId }, orderBy: { generatedAt: "desc" }, take: 200, select: { id: true, organizationId: true, insightType: true, title: true, narrative: true, severity: true, evidence: true, acceptedAt: true, dismissedAt: true, modelVersion: true, generatedAt: true } }));
     return ok(insights);
   } catch (error) {
     return fail(error, 400);
@@ -38,7 +38,7 @@ export async function POST(request: NextRequest) {
           const approvals = calculateApprovalAnalytics(dataset.approvals.map((approval) => ({ createdAt: approval.transaction?.createdAt ?? new Date(), actedAt: approval.actedAt, action: approval.action })));
           return recommendTreasuryActions({ balanceMinor: dataset.ledgerBalanceMinor, lowBalanceThresholdMinor: 100_000n, budgetUtilization: allocated > 0n ? Number((aggregate.expenseMinor * 100n) / allocated) : 0, overdueApprovals: approvals.overdue, outstandingSponsors: dataset.sponsorships.filter((item) => !["RECEIVED", "CLOSED"].includes(String(item.status))).length, missingReceipts: dataset.reimbursements.filter((item) => !["PAID", "RECONCILED", "REJECTED"].includes(String(item.status))).length });
         })();
-    const persisted = await withDb(async (db) => Promise.all(items.map((item) => delegate(db, "aIInsight").create({ data: { organizationId: context.organizationId, insightType: item.type, title: item.title, narrative: item.narrative, confidence: Math.round(item.confidence * 100), severity: item.severity, evidence: item.evidence, modelVersion: item.modelVersion } }))));
+    const persisted = await withDb(async (db) => Promise.all(items.map((item) => delegate(db, "aIInsight").create({ data: { organizationId: context.organizationId, insightType: item.type, title: item.title, narrative: item.narrative, severity: item.severity, evidence: item.evidence, modelVersion: item.modelVersion } }))));
     await writeAuditLog(context, { resourceType: "SYSTEM", resourceId: "ai:" + parsed.data.kind, action: "AI_INSIGHTS_GENERATED", metadata: { count: persisted.length, kind: parsed.data.kind } });
     return ok(persisted, { status: 201 });
   } catch (error) {

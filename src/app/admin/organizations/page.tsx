@@ -1,2 +1,2 @@
-import { AdminPage } from "@/components/flow/AdminPage";
-export default function AdminOrganizationsPage() { return <AdminPage title="Organizations" description="Platform-wide tenant context for verified student organizations." />; }
+import { PlatformAdminWorkspace } from "@/components/flow/PlatformAdminWorkspace";
+export default function AdminOrganizationsPage() { return <PlatformAdminWorkspace view="organizations" description="Review and manage workspace records with audited decisions." />; }

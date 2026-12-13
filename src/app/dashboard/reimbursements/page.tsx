@@ -1,2 +1,6 @@
-import { WorkspacePage } from "@/components/flow/workspace/WorkspacePage";
-export default function ReimbursementsPage() { return <WorkspacePage kind="reimbursements" />; }
+import { requirePage } from "@/server/auth/dashboard-access";
+import { ReimbursementsWorkspace } from "@/components/flow/workspace/ReimbursementsWorkspace";
+export default async function ReimbursementsPage() {
+  const context = await requirePage("reimbursements");
+  return <ReimbursementsWorkspace role={context.role} />;
+}

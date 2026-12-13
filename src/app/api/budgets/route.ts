@@ -6,6 +6,7 @@ import { withDb, withDbTransaction } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
 import { createBudget } from "@/server/governance/budget-governance.service";
 import { toMinorUnits } from "@/server/treasury/money";
+import { writeAuditLog } from "@/server/audit/audit.service";
 
 const budgetInput = z.object({
   name: z.string().trim().min(2).max(120),
@@ -40,6 +41,10 @@ export async function POST(request: NextRequest) {
     const context = await requireApiContext(request, { permission: "budgets:create" });
     const parsed = budgetInput.safeParse(await request.json());
     if (!parsed.success) return fail(new Error("Budget details are invalid."), 422);
+    const {categories,totalAllocated}=parsed.data;
+    if(new Set(categories.map(c=>c.category.toLowerCase())).size!==categories.length ||
+      categories.reduce((sum,c)=>sum+toMinorUnits(c.allocatedAmount),0n)!==toMinorUnits(totalAllocated))
+      return fail(new Error("Category names must be unique and allocations must equal the budget."),422);
     const plan = createBudget(context, parsed.data);
     const budget = await withDbTransaction(async (db) => delegate(db, "budget").create({ data: {
       organizationId: plan.organizationId,
@@ -55,6 +60,7 @@ export async function POST(request: NextRequest) {
         return { organizationId: plan.organizationId, category: category.category.trim(), allocatedAmount, remainingAmount: allocatedAmount };
       }) },
     } }));
+    await writeAuditLog(context, { resourceType: "BUDGET", resourceId: (budget as { id: string }).id, action: "BUDGET_CREATED", metadata: { name: plan.name, totalAllocated: String(parsed.data.totalAllocated) } });
     return ok(budget, { status: 201 });
   } catch (error) {
     return fail(error, 400);

@@ -1,11 +1,9 @@
 # FLOW route map
 
-The App Router is organized into route groups so public, onboarding, dashboard, and platform-admin concerns remain isolated:
+See the [role navigation and permission matrix](../../docs/FRONTEND_ROUTES.md) and the [frontend acceptance results](../../docs/FRONTEND_ACCEPTANCE.md).
 
-- `(auth)`: sign-in, sign-up, password recovery, email verification
-- `(onboarding)`: club registration, verification, review, approval
-- `(dashboard)`: organization-scoped treasury workspace and operating modules
-- `admin`: platform-wide verification and security operations
-- `landing`: pricing, features, security, documentation, and support
-
-Every dashboard API and service must receive a `TenantContext` before it can query an organization-owned resource.
+- The public root offers six officer portals and separate Member access. The dynamic login page resolves the seven supported role slugs.
+- The /auth routes handle the existing challenge, session continuation and workspace selection. The /onboarding tree is session-protected.
+- /dashboard serves club roles in the active membership. /dashboard/dashboard redirects to it.
+- /admin/analytics is the platform entry. Platform grants do not confer club access.
+- The server resolves a membership from the session before using the selected workspace. Page checks and API authorization are separate.

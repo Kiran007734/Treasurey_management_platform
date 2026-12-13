@@ -3,6 +3,6 @@
 import { ThemeProvider } from "next-themes";
 import type { ReactNode } from "react";
 
-export function FlowThemeProvider({ children }: { children: ReactNode }) {
-  return <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>{children}</ThemeProvider>;
+export function FlowThemeProvider({ children, nonce }: { children: ReactNode; nonce?: string }) {
+  return <ThemeProvider nonce={nonce} attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>{children}</ThemeProvider>;
 }

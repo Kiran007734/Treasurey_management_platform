@@ -10,7 +10,8 @@ export function minorToDecimal(value: bigint) {
 }
 
 export function toDisplayCurrency(value: bigint) {
-  return new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 0 }).format(Number(value) / 100);
+  const abs = value<0n?-value:value;
+  return (value<0n?"-":"")+"\u20b9"+(abs/100n).toLocaleString("en-IN")+"."+String(abs%100n).padStart(2,"0");
 }
 
 export function isSettled(transaction: Pick<ReportTransaction, "status">) {
@@ -41,7 +42,7 @@ export function aggregateTransactions(transactions: readonly ReportTransaction[]
   const categoryTotals = new Map<string, bigint>();
   const monthly = new Map<string, { income: bigint; expense: bigint }>();
   for (const transaction of settled) {
-    const amount = toMinorUnits(transaction.amount);
+    const amount = toMinorUnits(transaction.amount) * (transaction.contra ? -1n : 1n);
     const incomeTransaction = isIncome(transaction);
     if (incomeTransaction) income += amount;
     else if (transaction.type !== "TRANSFER") expense += amount;
@@ -52,9 +53,9 @@ export function aggregateTransactions(transactions: readonly ReportTransaction[]
     else if (transaction.type !== "TRANSFER") current.expense += amount;
     monthly.set(key, current);
   }
-  const categorySpending = [...categoryTotals.entries()].sort((left, right) => Number(right[1] - left[1])).map(([category, amount]) => ({ category, amountMinor: amount, amount: minorToDecimal(amount) }));
+  const categorySpending = [...categoryTotals.entries()].sort((left, right) => right[1]===left[1]?0:right[1]>left[1]?1:-1).map(([category, amount]) => ({ category, amountMinor: amount, amount: minorToDecimal(amount) }));
   const monthlyTrend = [...monthly.entries()].sort(([left], [right]) => left.localeCompare(right)).map(([key, value]) => ({ label: labelForMonth(key), incomeMinor: value.income, expenseMinor: value.expense, income: minorToDecimal(value.income), expense: minorToDecimal(value.expense), net: minorToDecimal(value.income - value.expense) }));
-  const largestTransactions = [...settled].sort((left, right) => Number(toMinorUnits(right.amount) - toMinorUnits(left.amount))).slice(0, 5).map((transaction) => ({ id: transaction.id, description: transaction.description, category: transaction.category, type: transaction.type, amount: minorToDecimal(toMinorUnits(transaction.amount)), date: transaction.transactionDate }));
+  const largestTransactions = [...settled].sort((left, right) => toMinorUnits(right.amount)===toMinorUnits(left.amount)?0:toMinorUnits(right.amount)>toMinorUnits(left.amount)?1:-1).slice(0, 5).map((transaction) => ({ id: transaction.id, description: transaction.description, category: transaction.category, type: transaction.type, amount: minorToDecimal(toMinorUnits(transaction.amount)), date: transaction.transactionDate }));
   return { settledCount: settled.length, incomeMinor: income, expenseMinor: expense, netMinor: income - expense, income: minorToDecimal(income), expense: minorToDecimal(expense), net: minorToDecimal(income - expense), categorySpending, monthlyTrend, largestTransactions };
 }
 
@@ -63,7 +64,7 @@ export function buildCashFlowSeries(transactions: readonly ReportTransaction[], 
   for (const transaction of transactions.filter((item) => isSettled(item) && inRange(item, range))) {
     const key = transaction.transactionDate.toISOString().slice(0, 10);
     const current = daily.get(key) ?? { income: 0n, expense: 0n };
-    const amount = toMinorUnits(transaction.amount);
+    const amount = toMinorUnits(transaction.amount) * (transaction.contra ? -1n : 1n);
     if (isIncome(transaction)) current.income += amount;
     else if (transaction.type !== "TRANSFER") current.expense += amount;
     daily.set(key, current);
@@ -83,5 +84,5 @@ export function calculateApprovalAnalytics(approvals: Array<{ createdAt: Date; a
   const median = durations.length ? durations[Math.floor(durations.length / 2)] : 0;
   const overdue = approvals.filter((approval) => !approval.actedAt && now.getTime() - approval.createdAt.getTime() > 48 * 3_600_000).length;
   const rejected = approvals.filter((approval) => approval.action === "REJECTED").length;
-  return { averageHours: Number(mean.toFixed(1)), medianHours: Number(median.toFixed(1)), backlog: approvals.length - completed.length, overdue, rejectionRate: approvals.length ? Number(((rejected / approvals.length) * 100).toFixed(1)) : 0 };
+  return { averageHours: Number(mean.toFixed(1)), medianHours: Number(median.toFixed(1)), completedCount: completed.length, totalCount: approvals.length, backlog: approvals.length - completed.length, overdue, rejectionRate: approvals.length ? Number(((rejected / approvals.length) * 100).toFixed(1)) : 0 };
 }

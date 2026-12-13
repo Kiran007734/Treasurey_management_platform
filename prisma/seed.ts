@@ -5,6 +5,9 @@ const organizationId = "00000000-0000-4000-8000-000000000001";
 const userId = "00000000-0000-4000-8000-000000000002";
 
 async function main() {
+  if (process.env.NODE_ENV === "production") throw new Error("The demo seed is disabled in production.");
+  if (process.env.FLOW_ALLOW_DEMO_SEED !== "true") throw new Error("Set FLOW_ALLOW_DEMO_SEED=true explicitly before writing demo records to a local database.");
+
   const organization = await prisma.organization.upsert({
     where: { slug: "enactus-delhi" },
     update: { status: "ACTIVE", verificationStatus: "APPROVED" },
@@ -27,14 +30,44 @@ async function main() {
   });
 
   const user = await prisma.user.upsert({
-    where: { clerkId: "seed_aditi_sharma" },
+    where: { email: "aditi.sharma@example.com" },
     update: { isActive: true, email: "aditi.sharma@example.com", name: "Aditi Sharma" },
-    create: { id: userId, clerkId: "seed_aditi_sharma", email: "aditi.sharma@example.com", name: "Aditi Sharma", phone: "+91 98100 11223" },
+    create: { id: userId, email: "aditi.sharma@example.com", name: "Aditi Sharma", phone: "+91 98100 11223", emailVerified: true },
   });
   const membership = await prisma.membership.upsert({
     where: { organizationId_userId: { organizationId: organization.id, userId: user.id } },
     update: { role: "TREASURER", status: "ACTIVE" },
     create: { organizationId: organization.id, userId: user.id, role: "TREASURER", status: "ACTIVE" },
+  });
+
+  const demoRoles = [
+    { email: "club.admin@example.com", name: "Club Admin", role: "CLUB_ADMIN" as const },
+    { email: "president@example.com", name: "Club President", role: "PRESIDENT" as const },
+    { email: "secretary@example.com", name: "Club Secretary", role: "SECRETARY" as const },
+    { email: "faculty.coordinator@example.com", name: "Faculty Coordinator", role: "FACULTY_COORDINATOR" as const },
+    { email: "member@example.com", name: "Workspace Member", role: "MEMBER" as const },
+  ];
+  for (const demoRole of demoRoles) {
+    const demoUser = await prisma.user.upsert({
+      where: { email: demoRole.email },
+      update: { isActive: true, email: demoRole.email, name: demoRole.name },
+      create: { email: demoRole.email, name: demoRole.name, emailVerified: true },
+    });
+    await prisma.membership.upsert({
+      where: { organizationId_userId: { organizationId: organization.id, userId: demoUser.id } },
+      update: { role: demoRole.role, status: "ACTIVE", deletedAt: null },
+      create: { organizationId: organization.id, userId: demoUser.id, role: demoRole.role, status: "ACTIVE" },
+    });
+  }
+  const platformUser = await prisma.user.upsert({
+    where: { email: "platform.admin@example.com" },
+    update: { isActive: true, email: "platform.admin@example.com", name: "Platform Admin" },
+    create: { email: "platform.admin@example.com", emailVerified: true, name: "Platform Admin" },
+  });
+  await prisma.platformAdminGrant.upsert({
+    where: { userId: platformUser.id },
+    update: { revokedAt: null, grantedById: user.id },
+    create: { userId: platformUser.id, grantedById: user.id },
   });
 
   const existingAccount = await prisma.treasuryAccount.findFirst({ where: { organizationId: organization.id, name: "Primary HDFC account" } });
@@ -58,7 +91,7 @@ async function main() {
   if (!existingReimbursement) await prisma.reimbursement.create({ data: { organizationId: organization.id, memberId: membership.id, amount: 8650, category: "Travel", description: "Inter-college summit travel reimbursement", status: "SUBMITTED" } });
   const existingAudit = await prisma.auditLog.findFirst({ where: { organizationId: organization.id, resourceId: transaction.id, action: "SEED_POSTED_TRANSACTION" } });
   if (!existingAudit) await prisma.auditLog.create({ data: { organizationId: organization.id, actorId: user.id, resourceType: "TRANSACTION", resourceId: transaction.id, action: "SEED_POSTED_TRANSACTION", integritySequence: 0, metadata: { source: "development-seed", referenceNumber } } });
-  console.info(`Seeded ${organization.name} with an account, budget, event, transaction, sponsorship, reimbursement, and audit record.`);
+  console.info(`Seeded ${organization.name} with six workspace roles, a platform admin identity, and sample treasury records.`);
 }
 
 main().catch((error) => { console.error(error); process.exitCode = 1; }).finally(async () => { await prisma.$disconnect(); });

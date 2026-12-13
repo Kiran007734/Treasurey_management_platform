@@ -1,16 +1,17 @@
 "use client";
+import {BackgroundExports} from "./BackgroundExports";
 
 import { AnimatePresence, motion } from "framer-motion";
 import { Area, AreaChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { CalendarRange, ChevronDown, FileDown, FileSpreadsheet, FileText, Gauge, LineChart, LoaderCircle, Plus, Sparkles, X } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { CalendarRange, FileDown, FileSpreadsheet, FileText, Gauge, LineChart, LoaderCircle, Plus, Sparkles, X } from "lucide-react";
+import { useEffect, useState } from "react";
 import { ClientOnly } from "@/components/flow/ClientOnly";
 
 const reportTypes = [
-  { title: "Executive overview", detail: "Treasury health, cash flow, and decisions", icon: Gauge, tone: "emerald" },
-  { title: "Cash flow statement", detail: "Inflow, outflow, runway, and forecast", icon: LineChart, tone: "blue" },
-  { title: "Budget intelligence", detail: "Actuals, burn rate, variance, and risk", icon: FileSpreadsheet, tone: "amber" },
-  { title: "Audit & compliance", detail: "Approvals, exceptions, and security history", icon: FileText, tone: "rose" },
+  { title: "Club summary", detail: "Monthly club totals", icon: Gauge, tone: "emerald" },
+  { title: "Money in and out", detail: "Account activity", icon: LineChart, tone: "blue" },
+  { title: "Budget use", detail: "Spending against allocations", icon: FileSpreadsheet, tone: "amber" },
+  { title: "Audit history", detail: "Approvals, exceptions, and security history", icon: FileText, tone: "rose" },
 ] as const;
 
 type ExportFormat = "pdf" | "xlsx" | "csv";
@@ -18,29 +19,10 @@ type MetricTone = "emerald" | "blue" | "amber";
 type Metric = { label: string; value: string; detail: string; tone: MetricTone };
 type CashFlowPoint = { label: string; income: number; expense: number };
 type CategoryPoint = { name: string; value: number; color: string };
-
-const defaultMetrics: Metric[] = [
-  { label: "Treasury balance", value: "₹2,48,680", detail: "Healthy liquidity cover", tone: "emerald" },
-  { label: "30-day net cash flow", value: "+ ₹1,12,210", detail: "18.2% ahead of prior period", tone: "blue" },
-  { label: "Budget utilization", value: "61.4%", detail: "2 categories need attention", tone: "amber" },
-  { label: "Financial health", value: "94/100", detail: "Strong governance posture", tone: "emerald" },
-];
-
-const defaultCashFlow: CashFlowPoint[] = [
-  { label: "May", income: 84, expense: 46 },
-  { label: "Jun", income: 118, expense: 72 },
-  { label: "Jul", income: 105, expense: 81 },
-  { label: "Aug", income: 186, expense: 74 },
-];
+type DashboardPayload = { data?: { metrics?: { currentBalance: string; income:string; expense:string; budgetUtilization: number | null; healthScore: number | null; pendingApprovals: number; pendingReimbursements: string }; health?: { score: number | null; direction: string; availableIndicators: number; totalIndicators: number; recommendations: string[] }; monthlyTrend?: Array<{ label: string; income: string; expense: string }>; categorySpending?: Array<{ category: string; amount: string }> } };
+type ExecutivePayload = { data?: { narrative?: string; health?: { recommendations?: string[] } } };
 
 const categoryColors = ["#20b786", "#5575ef", "#f0a34b", "#8e72d9", "#e56a8a"];
-const defaultCategories: CategoryPoint[] = [
-  { name: "Events", value: 42, color: categoryColors[0] },
-  { name: "Travel", value: 21, color: categoryColors[1] },
-  { name: "Operations", value: 18, color: categoryColors[2] },
-  { name: "Marketing", value: 19, color: categoryColors[3] },
-];
-
 function asNumber(value: unknown) {
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : 0;
@@ -62,77 +44,81 @@ async function getCsrfToken() {
   return payload.data?.token;
 }
 
-export function ReportsWorkspace() {
-  const [activeReport, setActiveReport] = useState<(typeof reportTypes)[number]["title"]>("Executive overview");
-  const [dateRange, setDateRange] = useState("Last 30 days");
-  const [accountFilter, setAccountFilter] = useState("All accounts");
-  const [eventFilter, setEventFilter] = useState("All events");
-  const [categoryFilter, setCategoryFilter] = useState("All categories");
+export function ReportsWorkspace({canExport}:{canExport:boolean}) {
+  const [activeReport, setActiveReport] = useState<(typeof reportTypes)[number]["title"]>("Club summary");
+  const dateRange = "All recorded activity";
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
+  const [failed, setFailed] = useState(false);
   const [exporting, setExporting] = useState<ExportFormat | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [scheduleOpen, setScheduleOpen] = useState(false);
   const [scheduleFrequency, setScheduleFrequency] = useState("MONTHLY");
   const [scheduleFormat, setScheduleFormat] = useState<ExportFormat>("pdf");
-  const [scheduleRecipients, setScheduleRecipients] = useState("treasurer@enactusdelhi.org");
+  const [scheduleRecipients, setScheduleRecipients] = useState("");
   const [scheduling, setScheduling] = useState(false);
-  const [metrics, setMetrics] = useState<Metric[]>(defaultMetrics);
-  const [cashFlow, setCashFlow] = useState<CashFlowPoint[]>(defaultCashFlow);
-  const [categories, setCategories] = useState<CategoryPoint[]>(defaultCategories);
+  const [metrics, setMetrics] = useState<Metric[]>([]);
+  const [cashFlow, setCashFlow] = useState<CashFlowPoint[]>([]);
+  const [categories, setCategories] = useState<CategoryPoint[]>([]);
+  const [recommendations, setRecommendations] = useState<string[]>([]);
+  const [insight, setInsight] = useState("Report insights will appear when authorized workspace data is available.");
+  const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   useEffect(() => {
     let mounted = true;
+    void (async () => {
+      try {
+        const [dashboardResponse, executiveResponse] = await Promise.all([
+          fetch("/api/reports/dashboard", { cache: "no-store" }),
+          fetch("/api/reports/analytics", { cache: "no-store" }),
+        ]);
+        if (!dashboardResponse.ok) {
+          const body = await dashboardResponse.json().catch(() => null);
+          throw new Error(errorMessage(body, "Report data could not be loaded."));
+        }
+        const dashboard = await dashboardResponse.json() as DashboardPayload;
+        const data = dashboard.data;
+        if (!data?.metrics || !mounted) return;
+        const health = data.health;
+        setMetrics([
+          { label: "Total funds available", value: data.metrics.currentBalance, detail: "Current cash and bank balances", tone: "emerald" },
+          { label: "Total income", value: data.metrics.income, detail: "Includes sponsorships and member contributions", tone: "blue" },
+          { label: "Total expenses", value: data.metrics.expense, detail: "Includes approved claims", tone: "amber" },
+          { label: "Pending reimbursements", value: data.metrics.pendingReimbursements, detail: "Awaiting approval or payment", tone: "emerald" },
+        ]);
+        setRecommendations(health?.recommendations ?? []);
+        setCashFlow((data.monthlyTrend ?? []).map((point) => ({ label: point.label, income: asNumber(point.income), expense: asNumber(point.expense) })));
+        const categoryRows = data.categorySpending ?? [];
+        const categoryTotal = categoryRows.reduce((sum, point) => sum + asNumber(point.amount), 0);
+        setCategories(categoryRows.slice(0, 5).map((point, index) => ({
+          name: point.category,
+          value: categoryTotal > 0 ? Number(((asNumber(point.amount) / categoryTotal) * 100).toFixed(1)) : 0,
+          color: categoryColors[index % categoryColors.length],
+        })));
 
-    fetch("/api/reports/dashboard")
-      .then(async (response) => response.ok ? response.json() : null)
-      .then((payload) => {
-        if (!mounted || !payload?.data) return;
-        const data = payload.data;
-
-        if (data.metrics) {
-          setMetrics([
-            { label: "Treasury balance", value: data.metrics.currentBalance, detail: "Tenant-scoped ledger balance", tone: "emerald" },
-            { label: "30-day net cash flow", value: data.metrics.netCashFlow, detail: "Settled financial movement", tone: "blue" },
-            { label: "Budget utilization", value: String(data.metrics.budgetUtilization) + "%", detail: "Actual expense versus allocation", tone: "amber" },
-            { label: "Financial health", value: String(data.metrics.healthScore) + "/100", detail: "Governance and liquidity score", tone: "emerald" },
-          ]);
+        if (executiveResponse.ok) {
+          const executive = await executiveResponse.json() as ExecutivePayload;
+          setInsight(executive.data?.narrative ?? "The executive summary is unavailable for this workspace.");
+        } else {
+          setInsight("The executive summary could not be loaded from current workspace data.");
         }
 
-        if (Array.isArray(data.monthlyTrend) && data.monthlyTrend.length) {
-          setCashFlow(data.monthlyTrend.map((point: { label: string; income: string; expense: string }) => ({
-            label: point.label,
-            income: asNumber(point.income),
-            expense: asNumber(point.expense),
-          })));
-        }
-
-        if (Array.isArray(data.categorySpending) && data.categorySpending.length) {
-          const values = data.categorySpending.map((point: { amount: string }) => asNumber(point.amount));
-          const total = values.reduce((sum: number, value: number) => sum + value, 0);
-          setCategories(data.categorySpending.slice(0, 5).map((point: { category: string; amount: string }, index: number) => ({
-            name: point.category,
-            value: total ? Math.max(1, Math.round((asNumber(point.amount) / total) * 100)) : 0,
-            color: categoryColors[index % categoryColors.length],
-          })));
-        }
-      })
-      .catch(() => undefined);
+      } catch (error) {
+        if (mounted) setLoadError(error instanceof Error ? error.message : "Report data could not be loaded.");
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    })();
 
     return () => {
       mounted = false;
     };
   }, []);
-
-  const insight = useMemo(() => {
-    if (activeReport === "Cash flow statement") return "Income is outpacing expenses, and the projected month-end balance remains above the liquidity buffer.";
-    if (activeReport === "Budget intelligence") return "Marketing and events deserve a review before their next commitments are approved.";
-    if (activeReport === "Audit & compliance") return "Audit coverage is complete, with no unresolved high-risk security signals.";
-    return "August is tracking to a healthy surplus, supported by sponsor collections and disciplined event spending.";
-  }, [activeReport]);
-
-  const selectedSpend = useMemo(() => categories.reduce((sum, category) => sum + category.value, 0), [categories]);
-  const cycle = (value: string, values: readonly string[], setValue: (next: string) => void) => setValue(values[(values.indexOf(value) + 1) % values.length]);
-
   const exportReport = async (format: ExportFormat) => {
+    if(exporting) return;
+    if(from && to && from>to){setFailed(true);setMessage("The export end date must be on or after the start date.");return;}
+    setFailed(false);
     setExporting(format);
     setMessage(null);
 
@@ -143,7 +129,7 @@ export function ReportsWorkspace() {
       const response = await fetch("/api/reports/export", {
         method: "POST",
         headers: { "content-type": "application/json", "x-csrf-token": csrf },
-        body: JSON.stringify({ format, title: activeReport + " · " + dateRange, reason: "Workspace report export" }),
+        body: JSON.stringify({ format, from: from || undefined, to: to || undefined, title: "Club summary" + " · " + (from || to ? (from || "Start") + " to " + (to || "Latest") : dateRange), reason: "Workspace report export" }),
       });
       if (!response.ok) throw new Error(errorMessage(await response.json().catch(() => null), "Export needs a verified privileged session."));
 
@@ -151,11 +137,12 @@ export function ReportsWorkspace() {
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
-      link.download = "flow-" + activeReport.toLowerCase().replaceAll(" ", "-") + "." + format;
+      link.download = "flow-" + "club-summary" + "." + format;
       link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 0);
-      setMessage(format.toUpperCase() + " export downloaded and logged.");
+      setMessage(format.toUpperCase() + " export generated. Download requested.");
     } catch (error) {
+      setFailed(true);
       setMessage(error instanceof Error ? error.message : "Export unavailable right now.");
     } finally {
       setExporting(null);
@@ -163,6 +150,8 @@ export function ReportsWorkspace() {
   };
 
   const createSchedule = async () => {
+    if(scheduling) return;
+    setFailed(false);
     setScheduling(true);
     setMessage(null);
 
@@ -170,11 +159,11 @@ export function ReportsWorkspace() {
       const csrf = await getCsrfToken();
       if (!csrf) throw new Error("Your session could not issue a schedule token.");
 
-      const reportType = activeReport === "Cash flow statement"
+      const reportType = activeReport === "Money in and out"
         ? "CASH_FLOW"
-        : activeReport === "Budget intelligence"
+        : activeReport === "Budget use"
           ? "BUDGET_UTILIZATION"
-          : activeReport === "Audit & compliance"
+          : activeReport === "Audit history"
             ? "AUDIT_TRAIL"
             : "MONTHLY_CLOSE";
       const recipients = scheduleRecipients.split(",").map((recipient) => recipient.trim()).filter(Boolean);
@@ -187,14 +176,15 @@ export function ReportsWorkspace() {
           frequency: scheduleFrequency,
           format: scheduleFormat === "xlsx" ? "XLSX" : scheduleFormat.toUpperCase(),
           recipients,
-          filters: { dateRange, accountFilter, eventFilter, categoryFilter },
+          filters: { dateRange },
         }),
       });
       if (!response.ok) throw new Error(errorMessage(await response.json().catch(() => null), "Schedule creation needs a verified privileged session and valid recipients."));
 
       setScheduleOpen(false);
-      setMessage("Recurring report scheduled and added to the delivery queue.");
+      setMessage("Recurring report schedule saved.");
     } catch (error) {
+      setFailed(true);
       setMessage(error instanceof Error ? error.message : "Schedule unavailable right now.");
     } finally {
       setScheduling(false);
@@ -205,11 +195,11 @@ export function ReportsWorkspace() {
     <main className="reports-workspace">
       <header className="workspace-heading">
         <div>
-          <p className="eyebrow">Financial intelligence</p>
-          <h1>Turn financial activity into clearer decisions.</h1>
-          <p>Explore treasury performance, forecasts, and governance signals—then export a professional, tenant-scoped report.</p>
+          <p className="eyebrow">Club finances</p>
+          <h1>Financial reports</h1>
+          <p>Review club funds, spending and budget use.</p>
         </div>
-        <div className="workspace-heading-actions">
+        {canExport && <div className="workspace-heading-actions">
           <button className="button" type="button" onClick={() => setScheduleOpen(true)}>
             <CalendarRange size={14} />
             Schedule report
@@ -218,49 +208,21 @@ export function ReportsWorkspace() {
             {exporting === "pdf" ? <LoaderCircle className="spin" size={14} /> : <FileDown size={14} />}
             Export PDF
           </button>
-        </div>
+        </div>}
       </header>
 
-      <section className="report-filterbar" aria-label="Report filters">
-        <button type="button" onClick={() => cycle(dateRange, ["Last 30 days", "This semester", "This financial year"], setDateRange)}>
-          <CalendarRange size={15} />
-          {dateRange}
-          <ChevronDown size={13} />
-        </button>
-        <button type="button" onClick={() => cycle(accountFilter, ["All accounts", "Operating account", "Reserve account"], setAccountFilter)}>
-          {accountFilter}
-          <ChevronDown size={13} />
-        </button>
-        <button type="button" onClick={() => cycle(eventFilter, ["All events", "Flagship summit", "Campus drive"], setEventFilter)}>
-          {eventFilter}
-          <ChevronDown size={13} />
-        </button>
-        <button type="button" onClick={() => cycle(categoryFilter, ["All categories", "Events", "Operations", "Marketing"], setCategoryFilter)}>
-          {categoryFilter}
-          <ChevronDown size={13} />
-        </button>
-        <span>Last refreshed just now</span>
+      <section className="report-filterbar" aria-label="Report scope">
+        <span>{dateRange}</span>
+        <span>{loading ? "Loading club records…" : loadError ? "Report data unavailable" : "Approved club activity and current balance"}</span>
       </section>
 
-      <section className="report-type-grid" aria-label="Report type">
-        {reportTypes.map((report) => {
-          const ReportIcon = report.icon;
-          return (
-            <button
-              className={["report-type-card", report.tone, activeReport === report.title ? "active" : ""].filter(Boolean).join(" ")}
-              type="button"
-              key={report.title}
-              onClick={() => setActiveReport(report.title)}
-            >
-              <span><ReportIcon size={18} /></span>
-              <strong>{report.title}</strong>
-              <small>{report.detail}</small>
-            </button>
-          );
-        })}
-      </section>
+      {loadError ? <p className="form-note" role="alert">{loadError}</p> : null}
+
+
 
       <section className="metric-grid report-metric-grid">
+        {loading && metrics.length === 0 ? <p role="status">Loading organization report data…</p> : null}
+        {!loading && !loadError && metrics.length === 0 ? <p className="empty-state">No report metrics are available for this workspace.</p> : null}
         {metrics.map((metric, index) => (
           <motion.article
             className={"metric-card " + metric.tone}
@@ -280,15 +242,11 @@ export function ReportsWorkspace() {
         <article className="workspace-card report-cashflow">
           <div className="workspace-card-header">
             <div>
-              <h2>{activeReport}</h2>
+              <h2>Income and expenses</h2>
               <p>{dateRange} · Income and expense performance</p>
             </div>
-            <button className="quiet-button" type="button" onClick={() => cycle(dateRange, ["Last 30 days", "This semester", "This financial year"], setDateRange)}>
-              {dateRange}
-              <ChevronDown size={13} />
-            </button>
           </div>
-          <div className="report-chart">
+          {cashFlow.length ? <div className="report-chart">
             <ClientOnly><ResponsiveContainer width="100%" height="100%">
               <AreaChart data={cashFlow} margin={{ top: 16, right: 7, left: -17, bottom: 0 }}>
                 <defs>
@@ -309,19 +267,19 @@ export function ReportsWorkspace() {
                 <Area type="monotone" dataKey="expense" stroke="#5475ee" strokeWidth={2.2} fill="url(#expenseFill)" />
               </AreaChart>
             </ResponsiveContainer></ClientOnly>
-          </div>
+          </div> : <div className="report-chart empty-state" role="status">{loading ? "Loading settled transaction history…" : "No settled transaction history is available for this workspace."}</div>}
           <div className="report-chart-legend">
             <span><i className="dot emerald" />Income</span>
             <span><i className="dot blue" />Expenses</span>
-            <strong>Projected month-end: ₹2.86L</strong>
+            <strong>Source: settled transaction history</strong>
           </div>
         </article>
 
         <article className="workspace-card report-insight">
           <div className="workspace-card-header">
             <div>
-              <h2>Executive insight</h2>
-              <p>Generated from live financial signals</p>
+              <h2>Club summary</h2>
+          <p>Derived from this workspace&apos;s settled records</p>
             </div>
             <Sparkles size={17} />
           </div>
@@ -329,14 +287,7 @@ export function ReportsWorkspace() {
             <span>“</span>
             <p>{insight}</p>
           </div>
-          <ul>
-            <li><i className="up" />Sponsor collection rate is up 18%.</li>
-            <li><i className="watch" />Marketing is nearing its alert threshold.</li>
-            <li><i className="up" />Approval velocity improved this month.</li>
-          </ul>
-          <button className="quiet-button" type="button" onClick={() => setMessage("Recommendations are available in the executive report.")}>
-            View all recommendations
-          </button>
+          {recommendations.length ? <ul>{recommendations.map((recommendation) => <li key={recommendation}><i className="watch" />{recommendation}</li>)}</ul> : <p className="empty-state">No evidence-backed recommendations are available from current records.</p>}
         </article>
       </section>
 
@@ -348,7 +299,7 @@ export function ReportsWorkspace() {
               <p>Settled expenses by allocation</p>
             </div>
           </div>
-          <div className="category-donut">
+          {categories.length ? <div className="category-donut">
             <ClientOnly><ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie data={categories} dataKey="value" innerRadius={50} outerRadius={77} paddingAngle={4}>
@@ -358,10 +309,10 @@ export function ReportsWorkspace() {
               </PieChart>
             </ResponsiveContainer></ClientOnly>
             <div>
-              <strong>{"₹" + selectedSpend.toFixed(1) + "K"}</strong>
-              <small>August spend</small>
+              <strong>{categories.length}</strong>
+              <small>categories</small>
             </div>
-          </div>
+          </div> : <div className="category-donut empty-state" role="status">{loading ? "Loading expense categories…" : "No settled expense categories are recorded."}</div>}
           <ul>
             {categories.map((item) => (
               <li key={item.name}>
@@ -373,34 +324,17 @@ export function ReportsWorkspace() {
           </ul>
         </article>
 
-        <article className="workspace-card report-forecast">
-          <div className="workspace-card-header">
-            <div>
-              <h2>Cash forecast</h2>
-              <p>30-day moving average with confidence band</p>
-            </div>
-            <span className="status-badge success">Low risk</span>
-          </div>
-          <div className="forecast-kpis">
-            <div><span>Projected balance</span><strong>₹2.86L</strong></div>
-            <div><span>Cash runway</span><strong>8.4 mo</strong></div>
-            <div><span>Confidence</span><strong>84%</strong></div>
-          </div>
-          <div className="forecast-bars">
-            {[45, 51, 58, 63, 69, 72, 77, 81, 85, 89].map((height, index) => (
-              <i key={index} style={{ height: String(height) + "%" }} className={index > 6 ? "forecasted" : ""} />
-            ))}
-          </div>
-          <button type="button" className="quiet-button" onClick={() => setMessage("Scenario modelling is available through the forecast endpoint.")}>
-            Open scenario model
-          </button>
-        </article>
 
-        <article className="workspace-card report-export">
+
+        {canExport && <article className="workspace-card report-export">
           <div>
             <p className="eyebrow">Secure exports</p>
             <h2>Take the detail with you.</h2>
-            <p>Every report is tenant-scoped, watermarked where applicable, and logged in the audit history.</p>
+            <div className="club-line">
+              <label>Export from (UTC)<input type="date" value={from} onChange={e=>setFrom(e.target.value)} /></label>
+              <label>Export through (UTC)<input type="date" value={to} onChange={e=>setTo(e.target.value)} /></label>
+            </div>
+            <p>Exports include only this club and are recorded in the audit history.</p>
           </div>
           <div>
             <button type="button" onClick={() => exportReport("xlsx")} disabled={Boolean(exporting)}>
@@ -412,11 +346,12 @@ export function ReportsWorkspace() {
               <span><strong>CSV dataset</strong><small>Clean transaction-level export</small></span>
             </button>
           </div>
-        </article>
+        </article>}
       </section>
 
+      {canExport && <BackgroundExports from={from} to={to}/>}
       {message ? (
-        <div className="report-toast" role="status">
+        <div className="report-toast" role={failed ? "alert" : "status"}>
           {message}
           <button type="button" onClick={() => setMessage(null)} aria-label="Dismiss notification"><X size={14} /></button>
         </div>
@@ -428,8 +363,25 @@ export function ReportsWorkspace() {
             <motion.section className="approval-modal schedule-modal" initial={{ opacity: 0, y: 12, scale: 0.98 }} animate={{ opacity: 1, y: 0, scale: 1 }} exit={{ opacity: 0, y: 12, scale: 0.98 }}>
               <button className="modal-close" type="button" onClick={() => setScheduleOpen(false)} aria-label="Close"><X size={16} /></button>
               <p className="eyebrow">Scheduled report</p>
-              <h2>Deliver a recurring financial brief.</h2>
-              <p>Set a cadence and recipients; the schedule API maintains the next secure delivery.</p>
+              <h2>Schedule a club report</h2>
+              <p>Choose a report, frequency and recipients.</p>
+      <section className="report-type-grid" aria-label="Report type">
+        {reportTypes.map((report) => {
+          const ReportIcon = report.icon;
+          return (
+            <button
+              className={["report-type-card", report.tone, activeReport === report.title ? "active" : ""].filter(Boolean).join(" ")}
+              type="button"
+              key={report.title}
+              onClick={() => setActiveReport(report.title)}
+            >
+              <span><ReportIcon size={18} /></span>
+              <strong>{report.title}</strong>
+              <small>{report.detail}</small>
+            </button>
+          );
+        })}
+      </section>
               <label>
                 Frequency
                 <select value={scheduleFrequency} onChange={(event) => setScheduleFrequency(event.target.value)}>

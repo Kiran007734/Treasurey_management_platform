@@ -1,6 +1,6 @@
 # Production readiness checklist
 
-- [ ] Clerk production keys, MFA policy, verified domains, and webhook secret are configured.
+- [ ] Better Auth production secret, email verification delivery, MFA policy, and HTTPS domain are configured.
 - [ ] `CSRF_SECRET`, `STORAGE_SIGNING_SECRET`, `INTEGRATION_ENCRYPTION_KEY`, and `FLOW_WORKER_SECRET` are unique, high-entropy secrets in a secret manager.
 - [ ] PostgreSQL uses TLS, least-privilege runtime/migration/backup roles, backups, and point-in-time recovery.
 - [ ] S3 is private, encrypted, versioned, CORS-restricted, and has documented retention/quarantine rules.

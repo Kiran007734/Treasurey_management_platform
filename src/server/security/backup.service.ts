@@ -1,11 +1,11 @@
 import { createHash } from "node:crypto";
 
-export type BackupPlan = { scope: "DATABASE" | "STORAGE" | "CONFIGURATION"; cadence: "HOURLY" | "DAILY" | "WEEKLY"; retentionDays: number; encrypted: true; separateRegion: true };
+export type BackupPlan = { scope: "DATABASE" | "STORAGE" | "CONFIGURATION"; cadence: "HOURLY" | "DAILY" | "WEEKLY"; retentionDays: number; encrypted: true; separateRegion: true; verificationStatus: "NOT_VERIFIED" | "VERIFIED" };
 
 export const backupPlans: BackupPlan[] = [
-  { scope: "DATABASE", cadence: "HOURLY", retentionDays: 30, encrypted: true, separateRegion: true },
-  { scope: "STORAGE", cadence: "DAILY", retentionDays: 90, encrypted: true, separateRegion: true },
-  { scope: "CONFIGURATION", cadence: "DAILY", retentionDays: 365, encrypted: true, separateRegion: true },
+  { scope: "DATABASE", cadence: "HOURLY", retentionDays: 30, encrypted: true, separateRegion: true, verificationStatus: "NOT_VERIFIED" },
+  { scope: "STORAGE", cadence: "DAILY", retentionDays: 90, encrypted: true, separateRegion: true, verificationStatus: "NOT_VERIFIED" },
+  { scope: "CONFIGURATION", cadence: "DAILY", retentionDays: 365, encrypted: true, separateRegion: true, verificationStatus: "NOT_VERIFIED" },
 ];
 
 export function backupChecksum(content: Uint8Array | string) {

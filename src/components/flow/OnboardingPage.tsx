@@ -178,7 +178,7 @@ export function OnboardingPage({ title, description }: { title: string; descript
                     Your organization request has been recorded. We will use <strong>{city}</strong>{" "}
                     to route verification to the right support team.
                   </p>
-                  <Link className="button primary" href="/pending-review">
+                  <Link className="button primary" href="/onboarding/pending-review">
                     View application status <ArrowRight size={14} />
                   </Link>
                 </div>

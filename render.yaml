@@ -1,0 +1,163 @@
+# yaml-language-server: $schema=https://render.com/schema/render.yaml.json
+# Proposed paid staging resources. Initial Blueprint creation provisions services.
+previews:
+  generation: "off"
+services:
+  - type: web
+    name: flow-staging-web
+    runtime: node
+    region: singapore
+    plan: standard
+    autoDeployTrigger: "off"
+    buildCommand: npm ci --include=dev && npm run db:generate && npm run build && node scripts/render-assets.mjs
+    preDeployCommand: node scripts/render-migrate.mjs
+    startCommand: node scripts/render-web.mjs
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: NODE_VERSION
+        value: "24.x"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: NODE_ENV
+        value: production
+      - key: FLOW_ENVIRONMENT
+        value: staging
+      - key: FLOW_RENDER_STAGING
+        value: "true"
+      - key: FLOW_DEV_AUTH
+        value: "false"
+      - key: FLOW_ALLOW_DEMO_SEED
+        value: "false"
+      - key: FLOW_RATE_LIMIT_BACKEND
+        value: redis
+      - key: DATABASE_URL
+        fromDatabase:
+          name: flow-staging-postgres
+          property: connectionString
+      - key: DIRECT_URL
+        fromDatabase:
+          name: flow-staging-postgres
+          property: connectionString
+      - key: FLOW_RENDER_DB_HOST
+        fromDatabase:
+          name: flow-staging-postgres
+          property: host
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: flow-staging-kv
+          property: connectionString
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: CSRF_SECRET
+        generateValue: true
+      - key: STORAGE_SIGNING_SECRET
+        generateValue: true
+      - key: AUDIT_SIGNING_KEY
+        generateValue: true
+      - key: INTEGRATION_ENCRYPTION_KEY
+        generateValue: true
+      - key: FLOW_WORKER_SECRET
+        generateValue: true
+      - key: FLOW_MONITOR_SECRET
+        generateValue: true
+      - key: NEXT_PUBLIC_APP_URL
+        sync: false
+      - key: FLOW_REGISTRATION_APPROVAL_EMAIL
+        sync: false
+      # Set FLOW_REGISTRATION_ORG_ID manually after the club exists.
+      - key: FLOW_STAGING_BACKUP_REFERENCE
+        sync: false
+      - key: S3_ENDPOINT
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_ACCESS_KEY_ID
+        sync: false
+      - key: S3_SECRET_ACCESS_KEY
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: RESEND_FROM_EMAIL
+        sync: false
+      - key: CLAMAV_URL
+        sync: false
+
+  - type: worker
+    name: flow-staging-worker
+    runtime: node
+    region: singapore
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: node --check scripts/worker.mjs && node --check scripts/internal-origin.mjs
+    startCommand: node scripts/worker.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: "24.x"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: NODE_ENV
+        value: production
+      - key: FLOW_ENVIRONMENT
+        value: staging
+      - key: FLOW_RENDER_STAGING
+        value: "true"
+      - key: FLOW_WEB_HOST
+        fromService:
+          type: web
+          name: flow-staging-web
+          property: host
+      - key: FLOW_WORKER_SECRET
+        fromService:
+          type: web
+          name: flow-staging-web
+          envVarKey: FLOW_WORKER_SECRET
+
+  - type: worker
+    name: flow-staging-monitor
+    runtime: node
+    region: singapore
+    plan: starter
+    autoDeployTrigger: "off"
+    buildCommand: node --check scripts/operations.mjs && node --check scripts/internal-origin.mjs
+    startCommand: node scripts/operations.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: "24.x"
+      - key: SKIP_INSTALL_DEPS
+        value: "true"
+      - key: NODE_ENV
+        value: production
+      - key: FLOW_ENVIRONMENT
+        value: staging
+      - key: FLOW_RENDER_STAGING
+        value: "true"
+      - key: FLOW_WEB_HOST
+        fromService:
+          type: web
+          name: flow-staging-web
+          property: host
+      - key: FLOW_MONITOR_SECRET
+        fromService:
+          type: web
+          name: flow-staging-web
+          envVarKey: FLOW_MONITOR_SECRET
+      - key: FLOW_ALERT_WEBHOOK_URL
+        sync: false
+
+  - type: keyvalue
+    name: flow-staging-kv
+    region: singapore
+    plan: 256mb
+    maxmemoryPolicy: noeviction
+    ipAllowList: []
+
+databases:
+  - name: flow-staging-postgres
+    region: singapore
+    plan: basic-1gb
+    postgresMajorVersion: "16"
+    databaseName: flow_staging
+    ipAllowList: []

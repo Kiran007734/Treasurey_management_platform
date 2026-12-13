@@ -1,7 +1,8 @@
-export type ScheduledTask = "DAILY_SNAPSHOT" | "WEEKLY_ANALYTICS" | "MONTHLY_REPORT" | "SEMESTER_REPORT" | "ANNUAL_REPORT" | "BUDGET_CHECK" | "APPROVAL_REMINDER" | "SPONSOR_REMINDER" | "SESSION_CLEANUP" | "EXPORT_CLEANUP" | "BACKUP_VERIFY";
+export type ScheduledTask = "DUE_REPORTS" | "DAILY_SNAPSHOT" | "WEEKLY_ANALYTICS" | "MONTHLY_REPORT" | "SEMESTER_REPORT" | "ANNUAL_REPORT" | "BUDGET_CHECK" | "APPROVAL_REMINDER" | "SPONSOR_REMINDER" | "SESSION_CLEANUP" | "EXPORT_CLEANUP" | "BACKUP_VERIFY";
 export type TaskCadence = "HOURLY" | "DAILY" | "WEEKLY" | "MONTHLY" | "SEMESTER" | "ANNUAL";
 
 export const scheduledTasks: Array<{ task: ScheduledTask; cadence: TaskCadence }> = [
+  { task: "DUE_REPORTS", cadence: "HOURLY" },
   { task: "DAILY_SNAPSHOT", cadence: "DAILY" }, { task: "WEEKLY_ANALYTICS", cadence: "WEEKLY" }, { task: "MONTHLY_REPORT", cadence: "MONTHLY" }, { task: "SEMESTER_REPORT", cadence: "SEMESTER" }, { task: "ANNUAL_REPORT", cadence: "ANNUAL" }, { task: "BUDGET_CHECK", cadence: "DAILY" }, { task: "APPROVAL_REMINDER", cadence: "DAILY" }, { task: "SPONSOR_REMINDER", cadence: "DAILY" }, { task: "SESSION_CLEANUP", cadence: "HOURLY" }, { task: "EXPORT_CLEANUP", cadence: "DAILY" }, { task: "BACKUP_VERIFY", cadence: "DAILY" },
 ];
 
@@ -39,6 +40,7 @@ export function taskScheduledFor(task: ScheduledTask, now = new Date()) {
 
 export function schedulerJobType(task: ScheduledTask) {
   const types: Record<ScheduledTask, "SNAPSHOT" | "AI_ANALYSIS" | "SCHEDULED_REPORT" | "REMINDER" | "CLEANUP"> = {
+    DUE_REPORTS: "SCHEDULED_REPORT",
     DAILY_SNAPSHOT: "SNAPSHOT", WEEKLY_ANALYTICS: "AI_ANALYSIS", MONTHLY_REPORT: "SCHEDULED_REPORT", SEMESTER_REPORT: "SCHEDULED_REPORT", ANNUAL_REPORT: "SCHEDULED_REPORT", BUDGET_CHECK: "REMINDER", APPROVAL_REMINDER: "REMINDER", SPONSOR_REMINDER: "REMINDER", SESSION_CLEANUP: "CLEANUP", EXPORT_CLEANUP: "CLEANUP", BACKUP_VERIFY: "CLEANUP",
   };
   return types[task];

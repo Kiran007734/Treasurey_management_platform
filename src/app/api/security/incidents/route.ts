@@ -11,7 +11,7 @@ const updateInput = z.object({ status: z.enum(["OPEN", "INVESTIGATING", "CONTAIN
 
 export async function GET(request: NextRequest) {
   try {
-    const context = await requireApiContext(request, { permission: "security:manage" });
+    const context = await requireApiContext(request, { anyPermissions: ["security:manage", "security:view"] });
     return ok(await withDb((db) => delegate(db, "securityIncident").findMany({ where: { organizationId: context.organizationId }, orderBy: { detectedAt: "desc" }, take: 100 })));
   } catch (error) { return fail(error, 400); }
 }

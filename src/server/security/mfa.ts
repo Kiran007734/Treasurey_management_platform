@@ -5,13 +5,13 @@ import type { TenantContext } from "@/server/tenant/context";
 export const mfaRequiredRoles = new Set(["PLATFORM_ADMIN", "TREASURER", "PRESIDENT", "FACULTY_COORDINATOR"]);
 export const stepUpActions = new Set(["reports:export", "accounts:view-sensitive", "approval-policy:update", "roles:assign", "transactions:reverse", "organizations:suspend", "security:integrity", "security:incident", "integration:connect", "webhook:create"]);
 
-export function requireMfaForRole(context: TenantContext) {
+export function requireMfaForRole(context: Pick<TenantContext, "role" | "mfaEnabled">) {
   if (mfaRequiredRoles.has(context.role) && !context.mfaEnabled) throw new AppError("FORBIDDEN", "MFA is required for this role before continuing.");
 }
 
-export function requireStepUp(context: TenantContext, action: string) {
+export function requireStepUp(context: Pick<TenantContext, "role" | "mfaEnabled" | "stepUpVerifiedAt">, action: string) {
   requireMfaForRole(context);
-  if (stepUpActions.has(action) && !context.stepUpVerifiedAt) throw new AppError("FORBIDDEN", "Recent step-up authentication is required for this action.");
+  if (stepUpActions.has(action) && !context.stepUpVerifiedAt) throw new AppError("REVERIFICATION_REQUIRED", "Verify your identity again before this sensitive action.");
 }
 
 export function createStepUpToken(sessionId: string, secret: string, issuedAt = Date.now()) {

@@ -1,0 +1,353 @@
+file,line,column,element,wiring,props
+src/components/flow/StudentAuth.tsx,123,9,Link,explicit,prefetch className href
+src/components/flow/StudentAuth.tsx,136,9,form,explicit,onSubmit
+src/components/flow/StudentAuth.tsx,140,15,input,explicit,name required minLength maxLength autoComplete
+src/components/flow/StudentAuth.tsx,146,15,input,explicit,name type required maxLength autoComplete
+src/components/flow/StudentAuth.tsx,153,17,input,explicit,name type required minLength maxLength value onChange autoComplete
+src/components/flow/StudentAuth.tsx,164,15,button,explicit,className type aria-pressed onClick
+src/components/flow/StudentAuth.tsx,179,17,input,explicit,name type required autoComplete
+src/components/flow/StudentAuth.tsx,191,17,input,explicit,type name
+src/components/flow/StudentAuth.tsx,193,15,Link,explicit,prefetch href
+src/components/flow/StudentAuth.tsx,199,15,input,explicit,name autoComplete inputMode pattern maxLength required
+src/components/flow/StudentAuth.tsx,211,11,button,native,className disabled
+src/components/flow/StudentAuth.tsx,224,11,button,explicit,className disabled onClick
+src/components/flow/StudentAuth.tsx,243,9,Link,explicit,prefetch href
+src/components/flow/PlatformAdminWorkspace.tsx,130,219,button,explicit,type className onClick
+src/components/flow/PlatformAdminWorkspace.tsx,135,75,input,explicit,aria-label value onChange placeholder
+src/components/flow/PlatformAdminWorkspace.tsx,135,321,button,explicit,type onClick
+src/components/flow/PlatformAdminWorkspace.tsx,135,404,button,explicit,type onClick
+src/components/flow/PlatformAdminWorkspace.tsx,138,971,button,explicit,type disabled onClick
+src/components/flow/PlatformAdminWorkspace.tsx,138,1090,button,explicit,type disabled onClick
+src/components/flow/PlatformAdminWorkspace.tsx,138,1250,button,explicit,type disabled onClick
+src/components/flow/PlatformAdminWorkspace.tsx,138,1412,button,explicit,type disabled onClick
+src/components/flow/PlatformAdminWorkspace.tsx,141,114,button,explicit,type disabled onClick
+src/components/flow/PlatformAdminWorkspace.tsx,141,237,button,explicit,type disabled onClick
+src/components/flow/PlatformAdminWorkspace.tsx,144,251,button,explicit,type className onClick
+src/components/flow/PlatformAdminWorkspace.tsx,145,576,button,explicit,type disabled onClick
+src/components/flow/PlatformAdminWorkspace.tsx,148,139,button,explicit,type className onClick
+src/app/admin/analytics/page.tsx,3,94,Link,explicit,className href
+src/app/admin/integrity/page.tsx,42,13,select,explicit,value onChange
+src/components/flow/FlowSignOutButton.tsx,28,7,button,explicit,className type onClick disabled aria-label title
+src/components/flow/Sidebar.tsx,192,13,Link,explicit,aria-label aria-current prefetch className href title
+src/components/flow/Sidebar.tsx,258,7,Link,explicit,prefetch className href aria-label
+src/components/flow/Sidebar.tsx,269,7,button,explicit,className type onClick aria-label
+src/components/flow/Sidebar.tsx,286,9,Link,explicit,prefetch className href
+src/components/flow/Sidebar.tsx,323,7,Link,explicit,prefetch className aria-label href
+src/components/flow/CommandPalette.tsx,66,9,input,explicit,data-focus value onChange placeholder aria-label
+src/components/flow/CommandPalette.tsx,73,9,button,explicit,type onClick aria-label
+src/components/flow/CommandPalette.tsx,82,15,Link,explicit,prefetch key href className onClick
+src/components/flow/NotificationCenter.tsx,182,9,button,explicit,type onClick aria-label
+src/components/flow/NotificationCenter.tsx,188,11,button,explicit,type disabled onClick
+src/components/flow/NotificationCenter.tsx,197,9,button,explicit,type disabled onClick
+src/components/flow/NotificationCenter.tsx,214,11,button,explicit,type disabled onClick
+src/components/flow/NotificationCenter.tsx,218,11,button,explicit,type disabled onClick
+src/components/flow/NotificationCenter.tsx,227,13,Link,explicit,prefetch href className key onClick
+src/components/flow/Topbar.tsx,88,7,button,explicit,className type aria-label onClick
+src/components/flow/Topbar.tsx,92,9,Link,explicit,prefetch href
+src/components/flow/Topbar.tsx,98,13,Link,explicit,prefetch href
+src/components/flow/Topbar.tsx,107,9,button,explicit,className type onClick aria-label
+src/components/flow/Topbar.tsx,117,9,button,explicit,className type aria-label onClick
+src/components/flow/Topbar.tsx,126,11,button,explicit,className type aria-label onClick
+src/components/flow/Topbar.tsx,135,9,button,explicit,type onClick className aria-label
+src/components/layouts/DashboardShell.tsx,44,7,a,explicit,className href
+src/components/layouts/DashboardShell.tsx,84,13,button,explicit,type aria-label onClick
+src/components/layouts/DashboardShell.tsx,94,17,Link,explicit,href
+src/components/layouts/DashboardShell.tsx,95,17,Link,explicit,href
+src/components/layouts/DashboardShell.tsx,98,13,Link,explicit,href
+src/components/flow/FactorChallenge.tsx,43,35,a,explicit,href target rel
+src/components/flow/FactorChallenge.tsx,44,11,form,explicit,className onSubmit
+src/components/flow/FactorChallenge.tsx,47,15,input,explicit,required value onChange autoComplete inputMode pattern
+src/components/flow/FactorChallenge.tsx,56,13,button,native,className disabled type
+src/components/flow/FactorChallenge.tsx,62,26,button,explicit,type disabled onClick
+src/components/flow/FactorChallenge.tsx,69,13,Link,explicit,href
+src/components/flow/PortalCompletion.tsx,81,86,button,explicit,className key disabled onClick
+src/components/flow/PortalCompletion.tsx,82,164,Link,explicit,key href
+src/components/flow/PortalCompletion.tsx,83,16,Link,explicit,className href
+src/components/flow/PortalCompletion.tsx,149,66,button,explicit,className key disabled onClick
+src/components/flow/PortalCompletion.tsx,150,58,button,explicit,className disabled onClick
+src/components/flow/PortalCompletion.tsx,152,62,Link,explicit,className href
+src/components/flow/PortalCompletion.tsx,153,5,Link,explicit,className href
+src/components/flow/TwoFactorWorkspace.tsx,47,11,form,explicit,className onSubmit
+src/components/flow/TwoFactorWorkspace.tsx,53,19,summary,native,
+src/components/flow/TwoFactorWorkspace.tsx,58,19,input,explicit,required inputMode pattern autoComplete value onChange
+src/components/flow/TwoFactorWorkspace.tsx,63,17,input,explicit,required type autoComplete value onChange
+src/components/flow/TwoFactorWorkspace.tsx,66,13,button,native,className disabled type
+src/components/flow/TwoFactorWorkspace.tsx,72,9,Link,explicit,href
+src/app/dashboard/accounting/Books.tsx,172,13,button,explicit,key aria-pressed onClick
+src/app/dashboard/accounting/Books.tsx,187,11,input,explicit,type aria-label placeholder value onChange
+src/app/dashboard/accounting/Books.tsx,196,11,select,explicit,aria-label value onChange
+src/app/dashboard/accounting/Books.tsx,204,13,input,explicit,type value onChange
+src/app/dashboard/accounting/Books.tsx,217,13,input,explicit,type value onChange
+src/app/dashboard/accounting/Books.tsx,227,9,button,explicit,onClick
+src/app/dashboard/accounting/Books.tsx,246,19,summary,native,
+src/app/dashboard/accounting/Books.tsx,254,21,Link,explicit,href
+src/app/dashboard/accounting/Books.tsx,283,25,form,explicit,onSubmit data-return
+src/app/dashboard/accounting/Books.tsx,284,27,input,explicit,type name value
+src/app/dashboard/accounting/Books.tsx,287,29,select,explicit,name
+src/app/dashboard/accounting/Books.tsx,297,29,input,explicit,name required type min step max
+src/app/dashboard/accounting/Books.tsx,311,29,input,explicit,required name minLength maxLength
+src/app/dashboard/accounting/Books.tsx,315,29,input,explicit,required name minLength maxLength
+src/app/dashboard/accounting/Books.tsx,317,27,button,native,disabled
+src/app/dashboard/accounting/Books.tsx,327,23,form,explicit,onSubmit data-tx
+src/app/dashboard/accounting/Books.tsx,328,25,input,explicit,type name value
+src/app/dashboard/accounting/Books.tsx,329,25,input,explicit,required minLength name placeholder aria-label
+src/app/dashboard/accounting/Books.tsx,336,25,button,native,disabled
+src/app/dashboard/accounting/Books.tsx,342,23,Link,explicit,href
+src/app/dashboard/accounting/Books.tsx,418,19,summary,native,
+src/app/dashboard/accounting/Books.tsx,425,21,form,explicit,onSubmit
+src/app/dashboard/accounting/Books.tsx,426,23,input,explicit,type name value
+src/app/dashboard/accounting/Books.tsx,427,23,input,explicit,type name value
+src/app/dashboard/accounting/Books.tsx,428,23,input,explicit,type name value
+src/app/dashboard/accounting/Books.tsx,429,23,button,native,disabled
+src/app/dashboard/accounting/Books.tsx,442,23,form,explicit,onSubmit
+src/app/dashboard/accounting/Books.tsx,443,25,input,explicit,name type value
+src/app/dashboard/accounting/Books.tsx,444,25,input,explicit,required name minLength aria-label placeholder
+src/app/dashboard/accounting/Books.tsx,451,25,select,explicit,name aria-label
+src/app/dashboard/accounting/Books.tsx,456,25,button,native,disabled
+src/app/dashboard/accounting/Books.tsx,461,19,form,explicit,onSubmit
+src/app/dashboard/accounting/Books.tsx,462,21,input,explicit,type name value
+src/app/dashboard/accounting/Books.tsx,463,21,input,explicit,name placeholder aria-label required
+src/app/dashboard/accounting/Books.tsx,464,21,input,explicit,name placeholder aria-label required
+src/app/dashboard/accounting/Books.tsx,465,21,select,explicit,name aria-label
+src/app/dashboard/accounting/Books.tsx,470,21,select,explicit,name aria-label
+src/app/dashboard/accounting/Books.tsx,474,21,button,native,disabled
+src/app/dashboard/accounting/Books.tsx,482,19,form,explicit,onSubmit
+src/app/dashboard/accounting/Books.tsx,483,21,input,explicit,type name value
+src/app/dashboard/accounting/Books.tsx,484,21,select,explicit,name aria-label
+src/app/dashboard/accounting/Books.tsx,489,21,select,explicit,required name aria-label
+src/app/dashboard/accounting/Books.tsx,492,21,button,native,disabled
+src/app/dashboard/accounting/Books.tsx,496,19,form,explicit,onSubmit
+src/app/dashboard/accounting/Books.tsx,497,21,input,explicit,type name value
+src/app/dashboard/accounting/Books.tsx,498,21,select,explicit,required name aria-label
+src/app/dashboard/accounting/Books.tsx,507,21,input,explicit,name aria-label required placeholder inputMode
+src/app/dashboard/accounting/Books.tsx,514,21,input,explicit,name aria-label type required
+src/app/dashboard/accounting/Books.tsx,515,21,input,explicit,name required minLength placeholder aria-label
+src/app/dashboard/accounting/Books.tsx,522,21,button,native,disabled
+src/app/dashboard/accounting/Books.tsx,551,21,button,explicit,onClick
+src/components/flow/workspace/AIIntelligenceWorkspace.tsx,33,324,button,explicit,className type onClick
+src/components/flow/workspace/AIIntelligenceWorkspace.tsx,33,1486,form,explicit,className onSubmit
+src/components/flow/workspace/AIIntelligenceWorkspace.tsx,33,1533,input,explicit,value onChange placeholder
+src/components/flow/workspace/AIIntelligenceWorkspace.tsx,33,1677,button,native,className type disabled
+src/components/flow/workspace/ApprovalCenter.tsx,231,13,button,explicit,type onClick
+src/components/flow/workspace/ApprovalCenter.tsx,246,19,button,explicit,className type key onClick
+src/components/flow/workspace/ApprovalCenter.tsx,280,13,button,explicit,type className onClick disabled
+src/components/flow/workspace/ApprovalCenter.tsx,326,17,Link,explicit,href
+src/components/flow/workspace/ApprovalCenter.tsx,389,19,textarea,explicit,id value onChange placeholder
+src/components/flow/workspace/ApprovalCenter.tsx,397,19,button,explicit,type className disabled onClick
+src/components/flow/workspace/ApprovalCenter.tsx,405,19,button,explicit,type className disabled onClick
+src/components/flow/workspace/ApprovalCenter.tsx,413,19,button,explicit,type className disabled onClick
+src/components/flow/workspace/ApprovalCenter.tsx,458,13,button,explicit,className disabled type onClick aria-label
+src/components/flow/workspace/ApprovalCenter.tsx,482,13,textarea,explicit,aria-label value onChange placeholder autoFocus
+src/components/flow/workspace/ApprovalCenter.tsx,489,13,button,explicit,className type disabled onClick
+src/components/flow/workspace/SettingsEditor.tsx,90,11,form,explicit,className onSubmit
+src/components/flow/workspace/SettingsEditor.tsx,101,19,textarea,explicit,name disabled maxLength defaultValue
+src/components/flow/workspace/SettingsEditor.tsx,108,19,input,explicit,name type disabled minLength maxLength required defaultValue
+src/components/flow/workspace/SettingsEditor.tsx,120,13,button,native,className type disabled
+src/components/flow/workspace/SettingsEditor.tsx,123,13,button,explicit,className type disabled onClick
+src/components/flow/workspace/SettingsEditor.tsx,147,13,button,explicit,className type onClick
+src/components/flow/workspace/LiveWorkspacePage.tsx,227,13,Link,explicit,className href
+src/components/flow/workspace/LiveWorkspacePage.tsx,231,11,button,explicit,className type onClick disabled
+src/components/flow/workspace/LiveWorkspacePage.tsx,269,11,button,explicit,type className disabled onClick
+src/components/flow/workspace/LiveWorkspacePage.tsx,282,13,input,explicit,aria-label value onChange placeholder
+src/components/flow/workspace/LiveWorkspacePage.tsx,293,11,select,explicit,aria-label value onChange
+src/components/flow/workspace/LiveWorkspacePage.tsx,309,11,button,explicit,type onClick
+src/components/flow/workspace/LiveWorkspacePage.tsx,337,21,input,explicit,type aria-label checked onChange
+src/components/flow/workspace/LiveWorkspacePage.tsx,345,21,button,explicit,type onClick
+src/components/flow/workspace/LiveWorkspacePage.tsx,361,23,input,explicit,type aria-label checked onChange
+src/components/flow/workspace/LiveWorkspacePage.tsx,369,23,button,explicit,className type onClick
+src/components/flow/workspace/LiveWorkspacePage.tsx,386,23,button,explicit,type className onClick aria-label
+src/components/flow/workspace/LiveWorkspacePage.tsx,412,15,button,explicit,disabled onClick
+src/components/flow/workspace/LiveWorkspacePage.tsx,416,15,button,explicit,disabled onClick
+src/components/flow/workspace/LiveWorkspacePage.tsx,421,11,button,explicit,type className onClick disabled
+src/components/flow/workspace/LiveWorkspacePage.tsx,435,13,button,explicit,className type onClick aria-label
+src/components/flow/workspace/LiveWorkspacePage.tsx,453,15,Link,explicit,className href
+src/components/flow/workspace/ClubFiles.tsx,87,9,input,explicit,type multiple accept disabled onChange
+src/components/flow/workspace/ClubFiles.tsx,104,11,button,explicit,type disabled onClick
+src/components/flow/workspace/ClubFiles.tsx,145,11,a,explicit,href target rel
+src/components/flow/workspace/ClubFiles.tsx,148,11,a,explicit,href
+src/components/flow/workspace/ClubFiles.tsx,155,11,button,explicit,className disabled onClick
+src/components/flow/workspace/ClubFiles.tsx,242,9,form,explicit,className key onSubmit
+src/components/flow/workspace/ClubFiles.tsx,249,13,input,explicit,name required defaultValue
+src/components/flow/workspace/ClubFiles.tsx,252,13,input,explicit,type name defaultChecked
+src/components/flow/workspace/ClubFiles.tsx,254,11,button,native,className disabled
+src/components/flow/workspace/ClubFiles.tsx,260,9,form,explicit,className onSubmit
+src/components/flow/workspace/ClubFiles.tsx,263,13,input,explicit,name required
+src/components/flow/workspace/ClubFiles.tsx,267,13,input,explicit,name type step min required
+src/components/flow/workspace/ClubFiles.tsx,269,11,button,native,className disabled
+src/components/flow/workspace/LiveDetailWorkspace.tsx,266,40,Link,explicit,href
+src/components/flow/workspace/LiveDetailWorkspace.tsx,267,104,button,explicit,key type className aria-pressed onClick
+src/components/flow/workspace/LiveDetailWorkspace.tsx,269,140,button,explicit,className type onClick
+src/components/flow/workspace/LiveDetailWorkspace.tsx,271,328,button,explicit,key className type disabled onClick
+src/components/flow/workspace/LiveDetailWorkspace.tsx,274,328,form,explicit,onSubmit className
+src/components/flow/workspace/LiveDetailWorkspace.tsx,274,408,input,explicit,required min step inputMode value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,274,568,input,explicit,required min step inputMode value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,274,729,input,explicit,required min step inputMode value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,274,878,button,native,className type disabled
+src/components/flow/workspace/LiveDetailWorkspace.tsx,275,390,button,explicit,key className type disabled onClick
+src/components/flow/workspace/LiveDetailWorkspace.tsx,275,776,form,explicit,onSubmit className
+src/components/flow/workspace/LiveDetailWorkspace.tsx,275,876,input,explicit,required min step inputMode value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,275,1049,input,explicit,required type value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,275,1178,button,native,className type disabled
+src/components/flow/workspace/LiveDetailWorkspace.tsx,276,311,form,explicit,onSubmit className
+src/components/flow/workspace/LiveDetailWorkspace.tsx,276,406,select,explicit,required value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,276,617,input,explicit,required minLength value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,276,740,input,explicit,required min step inputMode value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,276,890,button,native,className type disabled
+src/components/flow/workspace/LiveDetailWorkspace.tsx,277,109,button,explicit,className disabled onClick
+src/components/flow/workspace/LiveDetailWorkspace.tsx,280,287,form,explicit,onSubmit className
+src/components/flow/workspace/LiveDetailWorkspace.tsx,280,367,select,explicit,required value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,280,870,input,explicit,required min step inputMode value onChange
+src/components/flow/workspace/LiveDetailWorkspace.tsx,280,1039,textarea,explicit,required minLength maxLength value onChange placeholder
+src/components/flow/workspace/LiveDetailWorkspace.tsx,280,1235,button,native,className type disabled
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,72,Link,explicit,className href
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,694,Link,explicit,className href
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,848,form,explicit,className onSubmit
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,1191,select,explicit,required value onChange
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,1504,select,explicit,required value onChange
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,1913,input,explicit,required step min value onChange placeholder type
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,2527,textarea,explicit,value onChange placeholder
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,2728,select,explicit,value onChange
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,3041,input,explicit,required defaultValue onChange
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,3144,Link,explicit,className href
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,3394,Link,explicit,className href
+src/components/flow/workspace/CreateWorkspaceRecord.tsx,80,3448,button,native,className type disabled
+src/components/flow/workspace/DocumentsWorkspace.tsx,166,13,input,explicit,type disabled className accept onChange
+src/components/flow/workspace/DocumentsWorkspace.tsx,207,13,button,explicit,className disabled onClick
+src/components/flow/workspace/DocumentsWorkspace.tsx,214,13,button,explicit,className disabled onClick
+src/components/flow/workspace/DocumentsWorkspace.tsx,222,11,button,explicit,className type onClick
+src/components/flow/workspace/DocumentsWorkspace.tsx,230,13,input,explicit,aria-label type value onChange placeholder
+src/components/flow/workspace/DocumentsWorkspace.tsx,290,25,a,explicit,href className download
+src/components/flow/workspace/DuesWorkspace.tsx,124,7,button,explicit,type className disabled onClick
+src/components/flow/workspace/DuesWorkspace.tsx,135,7,button,explicit,type className disabled onClick
+src/components/flow/workspace/DuesWorkspace.tsx,158,9,button,explicit,className disabled onClick
+src/components/flow/workspace/DuesWorkspace.tsx,174,11,summary,native,
+src/components/flow/workspace/DuesWorkspace.tsx,175,11,form,explicit,onSubmit className
+src/components/flow/workspace/DuesWorkspace.tsx,178,15,select,explicit,name required
+src/components/flow/workspace/DuesWorkspace.tsx,191,15,input,explicit,required name minLength maxLength
+src/components/flow/workspace/DuesWorkspace.tsx,195,15,input,explicit,type min step name required
+src/components/flow/workspace/DuesWorkspace.tsx,199,15,input,explicit,type name required
+src/components/flow/workspace/DuesWorkspace.tsx,203,15,select,explicit,name
+src/components/flow/workspace/DuesWorkspace.tsx,208,13,button,native,disabled className
+src/components/flow/workspace/DuesWorkspace.tsx,220,17,select,explicit,value onChange
+src/components/flow/workspace/DuesWorkspace.tsx,238,15,select,explicit,value onChange
+src/components/flow/workspace/DuesWorkspace.tsx,251,15,select,explicit,value onChange
+src/components/flow/workspace/DuesWorkspace.tsx,280,15,summary,native,
+src/components/flow/workspace/DuesWorkspace.tsx,296,33,Link,explicit,href
+src/components/flow/workspace/DuesWorkspace.tsx,300,23,button,explicit,className disabled onClick
+src/components/flow/workspace/DuesWorkspace.tsx,330,17,form,explicit,className onSubmit
+src/components/flow/workspace/DuesWorkspace.tsx,333,21,select,explicit,name required
+src/components/flow/workspace/DuesWorkspace.tsx,343,21,input,explicit,name type required min step max
+src/components/flow/workspace/DuesWorkspace.tsx,354,21,input,explicit,name minLength required
+src/components/flow/workspace/DuesWorkspace.tsx,356,19,button,native,disabled className
+src/components/flow/DashboardHome.tsx,55,152,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,62,214,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,68,218,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,74,265,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,75,71,Link,explicit,prefetch className href key
+src/components/flow/DashboardHome.tsx,111,539,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,111,677,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,113,74,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,113,259,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,113,362,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,115,450,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,117,111,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,120,210,Link,explicit,prefetch href
+src/components/flow/DashboardHome.tsx,127,276,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,129,215,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,129,1018,Link,explicit,prefetch href
+src/components/flow/DashboardHome.tsx,129,1313,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,131,109,Link,explicit,prefetch className href
+src/components/flow/DashboardHome.tsx,167,395,button,explicit,className type onClick
+src/components/flow/workspace/ProfileWorkspace.tsx,70,44,Link,explicit,className href
+src/components/flow/workspace/ProfileWorkspace.tsx,76,58,Link,explicit,className href
+src/components/flow/workspace/ProfileWorkspace.tsx,76,128,Link,explicit,className href
+src/components/flow/workspace/ProfileWorkspace.tsx,76,211,Link,explicit,className href
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,73,7,button,explicit,type className disabled onClick
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,84,7,button,explicit,type className disabled onClick
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,183,11,Link,explicit,className href
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,187,9,button,explicit,className type onClick disabled
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,247,13,input,explicit,type value onChange
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,256,11,select,explicit,aria-label value onChange
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,306,27,button,explicit,className type onClick
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,332,31,button,explicit,type disabled onClick
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,339,31,button,explicit,type disabled onClick
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,348,29,Link,explicit,className href
+src/components/flow/workspace/ReimbursementsWorkspace.tsx,395,17,button,explicit,key type disabled onClick
+src/components/flow/workspace/BackgroundExports.tsx,130,11,select,explicit,disabled value onChange
+src/components/flow/workspace/BackgroundExports.tsx,136,9,button,explicit,className type disabled onClick
+src/components/flow/workspace/BackgroundExports.tsx,139,9,button,explicit,className type onClick
+src/components/flow/workspace/BackgroundExports.tsx,171,23,button,explicit,className disabled onClick
+src/components/flow/workspace/ReportsWorkspace.tsx,203,11,button,explicit,className type onClick
+src/components/flow/workspace/ReportsWorkspace.tsx,207,11,button,explicit,className type onClick disabled
+src/components/flow/workspace/ReportsWorkspace.tsx,334,39,input,explicit,type value onChange
+src/components/flow/workspace/ReportsWorkspace.tsx,335,42,input,explicit,type value onChange
+src/components/flow/workspace/ReportsWorkspace.tsx,340,13,button,explicit,type onClick disabled
+src/components/flow/workspace/ReportsWorkspace.tsx,344,13,button,explicit,type onClick disabled
+src/components/flow/workspace/ReportsWorkspace.tsx,356,11,button,explicit,type onClick aria-label
+src/components/flow/workspace/ReportsWorkspace.tsx,364,15,button,explicit,className type onClick aria-label
+src/components/flow/workspace/ReportsWorkspace.tsx,372,13,button,explicit,className type key onClick
+src/components/flow/workspace/ReportsWorkspace.tsx,387,17,select,explicit,value onChange
+src/components/flow/workspace/ReportsWorkspace.tsx,395,17,select,explicit,value onChange
+src/components/flow/workspace/ReportsWorkspace.tsx,403,17,input,explicit,value onChange placeholder
+src/components/flow/workspace/ReportsWorkspace.tsx,405,15,button,explicit,className type disabled onClick
+src/components/flow/workspace/SecuritySessionsWorkspace.tsx,87,9,button,explicit,className type onClick disabled
+src/components/flow/workspace/SecuritySessionsWorkspace.tsx,99,96,button,explicit,className type disabled onClick
+src/components/flow/workspace/TransactionForm.tsx,135,9,motion.form,explicit,className initial animate onSubmit
+src/components/flow/workspace/TransactionForm.tsx,138,38,select,explicit,value onChange
+src/components/flow/workspace/TransactionForm.tsx,139,71,select,explicit,required value onChange
+src/components/flow/workspace/TransactionForm.tsx,142,65,select,explicit,required value onChange
+src/components/flow/workspace/TransactionForm.tsx,145,63,select,explicit,required value onChange
+src/components/flow/workspace/TransactionForm.tsx,146,38,select,explicit,required value onChange
+src/components/flow/workspace/TransactionForm.tsx,148,72,input,explicit,required min step value onChange inputMode placeholder aria-label
+src/components/flow/workspace/TransactionForm.tsx,150,30,select,explicit,required value onChange
+src/components/flow/workspace/TransactionForm.tsx,151,34,select,explicit,value onChange
+src/components/flow/workspace/TransactionForm.tsx,153,33,select,explicit,value onChange
+src/components/flow/workspace/TransactionForm.tsx,156,31,textarea,explicit,required minLength value onChange placeholder
+src/components/flow/workspace/TransactionForm.tsx,157,68,input,explicit,required minLength value onChange placeholder
+src/components/flow/workspace/TransactionForm.tsx,157,262,input,explicit,required type value onChange
+src/components/flow/workspace/TransactionForm.tsx,158,26,input,explicit,value onChange placeholder
+src/components/flow/workspace/TransactionForm.tsx,161,19,button,explicit,className type onClick disabled
+src/components/flow/workspace/TransactionForm.tsx,161,166,button,native,className type disabled
+src/components/flow/workspace/TransactionForm.tsx,161,338,Link,explicit,href className
+src/app/error.tsx,7,7,button,explicit,type className onClick
+src/components/flow/LandingPage.tsx,14,9,Link,explicit,className href
+src/components/flow/LandingPage.tsx,16,11,Link,explicit,href
+src/components/flow/LandingPage.tsx,17,11,Link,explicit,href
+src/components/flow/LandingPage.tsx,18,11,Link,explicit,href
+src/components/flow/LandingPage.tsx,19,11,Link,explicit,href
+src/components/flow/LandingPage.tsx,22,11,Link,explicit,href
+src/components/flow/LandingPage.tsx,23,11,Link,explicit,className href
+src/components/flow/LandingPage.tsx,33,13,Link,explicit,className href
+src/components/flow/LandingPage.tsx,34,13,Link,explicit,className href
+src/components/flow/LandingPage.tsx,54,268,Link,explicit,href
+src/components/flow/LandingPage.tsx,57,172,Link,explicit,className href
+src/components/flow/LandingPage.tsx,58,42,Link,explicit,className href
+src/components/flow/LandingPage.tsx,58,186,Link,explicit,href
+src/components/flow/LandingPage.tsx,58,232,Link,explicit,href
+src/components/flow/LandingPage.tsx,58,276,Link,explicit,href
+src/app/not-found.tsx,8,7,Link,explicit,className href
+src/components/flow/OnboardingPage.tsx,90,9,Link,explicit,className href
+src/components/flow/OnboardingPage.tsx,94,31,Link,explicit,href
+src/components/flow/OnboardingPage.tsx,154,15,Link,explicit,className href
+src/components/flow/OnboardingPage.tsx,181,19,Link,explicit,className href
+src/components/flow/OnboardingPage.tsx,198,19,form,explicit,className onSubmit
+src/components/flow/OnboardingPage.tsx,203,27,input,explicit,required value onChange placeholder
+src/components/flow/OnboardingPage.tsx,212,27,input,explicit,required value onChange placeholder
+src/components/flow/OnboardingPage.tsx,221,27,input,explicit,required value onChange placeholder
+src/components/flow/OnboardingPage.tsx,233,27,select,explicit,value onChange
+src/components/flow/OnboardingPage.tsx,246,27,select,explicit,value onChange
+src/components/flow/OnboardingPage.tsx,294,25,button,explicit,className type disabled onClick
+src/components/flow/OnboardingPage.tsx,305,23,button,native,className type disabled
+src/app/page.tsx,10,39,Link,explicit,prefetch className href
+src/app/page.tsx,10,122,Link,explicit,prefetch href
+src/app/page.tsx,15,16,Link,explicit,prefetch key className href
+src/app/page.tsx,22,9,Link,explicit,prefetch href
+src/app/page.tsx,22,74,Link,explicit,prefetch href
+src/app/privacy/page.tsx,4,802,Link,explicit,className href
+src/components/flow/ResetPasswordForm.tsx,41,9,Link,explicit,className href
+src/components/flow/ResetPasswordForm.tsx,46,9,form,explicit,className onSubmit
+src/components/flow/ResetPasswordForm.tsx,49,13,input,explicit,required minLength type value onChange autoComplete
+src/components/flow/ResetPasswordForm.tsx,60,13,input,explicit,required minLength type value onChange autoComplete
+src/components/flow/ResetPasswordForm.tsx,69,11,button,native,className disabled type
+src/components/flow/ResetPasswordForm.tsx,84,9,Link,explicit,href
+src/app/terms/page.tsx,4,736,Link,explicit,className href

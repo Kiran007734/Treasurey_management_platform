@@ -1,2 +1,6 @@
+import { requirePage } from "@/server/auth/dashboard-access";
 import { CreateWorkspaceRecord } from "@/components/flow/workspace/CreateWorkspaceRecord";
-export default function InviteMemberPage() { return <CreateWorkspaceRecord kind="member" />; }
+export default async function InviteMemberPage() {
+  await requirePage("members/invite");
+  return <CreateWorkspaceRecord kind="member" />;
+}

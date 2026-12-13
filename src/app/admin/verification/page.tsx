@@ -1,2 +1,2 @@
-import { AdminPage } from "@/components/flow/AdminPage";
-export default function AdminVerificationPage() { return <AdminPage title="Verification queue" description="Review organization documents and approve workspace activation with an auditable decision." />; }
+import { PlatformAdminWorkspace } from "@/components/flow/PlatformAdminWorkspace";
+export default function AdminVerificationPage() { return <PlatformAdminWorkspace view="verification" description="Review pending organization verification records and record the decision." />; }

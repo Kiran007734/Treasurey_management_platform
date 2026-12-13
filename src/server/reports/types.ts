@@ -1,6 +1,7 @@
 import type { MoneyInput } from "@/server/treasury/money";
 
 export type ReportTransaction = {
+  contra?: boolean;
   id: string;
   amount: MoneyInput;
   type: string;
@@ -9,6 +10,8 @@ export type ReportTransaction = {
   description: string;
   referenceNumber: string;
   transactionDate: Date;
+  attachmentCount?: number;
+  eventId?: string | null;
   eventName?: string | null;
   accountName?: string | null;
 };

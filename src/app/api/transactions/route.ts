@@ -5,6 +5,7 @@ import { fail, ok } from "@/server/api/response";
 import { withDb } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
 import { createTreasuryTransaction } from "@/server/treasury/treasury.service";
+import { AppError } from "@/server/errors/AppError";
 
 export async function GET(request: NextRequest) {
   try {
@@ -28,7 +29,7 @@ export async function GET(request: NextRequest) {
               }
             : {}),
         },
-        orderBy: { transactionDate: "desc" },
+        orderBy: [{ transactionDate: "desc" }, {id:"asc"}], skip: Math.min(2147483647, Math.max(0, Number.parseInt(request.nextUrl.searchParams.get("offset") ?? "0", 10) || 0)),
         take: limit,
         include: {
           account: { select: { id: true, name: true, currency: true } },
@@ -46,19 +47,21 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const context = await requireApiContext(request, { permission: "transactions:create" });
-    const transaction = (await createTreasuryTransaction(context, await request.json())) as {
+    const body=await request.json();
+    const result = await createTreasuryTransaction(context, body, request.headers.get("idempotency-key"));
+    const transaction = result.transaction as {
       id: string;
       status: string;
       type: string;
     };
-    await writeAuditLog(context, {
+    if (!result.replayed && !body.dueId && !body.evidenceIds?.length) await writeAuditLog(context, {
       resourceType: "TRANSACTION",
       resourceId: transaction.id,
       action: "TRANSACTION_CREATED",
-      metadata: { status: transaction.status, type: transaction.type },
+      metadata: { status: transaction.status, type: transaction.type, evidenceIds:body.evidenceIds??[],dueId:body.dueId??null },
     });
-    return ok(transaction, { status: 201 });
+    return ok(transaction, { status: result.replayed ? 200 : 201, headers: { "Idempotent-Replay": String(result.replayed) } });
   } catch (error) {
-    return fail(error, 400);
+    return fail(error, error instanceof AppError && error.code === "CONFLICT" ? 409 : error instanceof AppError && error.code === "VALIDATION" ? 422 : 400);
   }
 }

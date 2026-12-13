@@ -12,7 +12,13 @@ export async function POST(request: NextRequest) {
     const body = await request.json().catch(() => ({}));
     const parsed = input.safeParse(body);
     if (!parsed.success) return fail(new Error("Worker batch input is invalid."), 422);
-    return ok({ results: await processJobBatch(parsed.data.limit) });
+    const started = Date.now();
+    const batch = await processJobBatch(parsed.data.limit);
+    const results = batch.map(({ job }) => {
+      const { id, status, type, attempts } = job as { id: string; status: string; type: string; attempts: number };
+      return { id, status, type, attempts };
+    });
+    return ok({ results, durationMs: Date.now() - started });
   } catch (error) {
     return fail(error, 503);
   }

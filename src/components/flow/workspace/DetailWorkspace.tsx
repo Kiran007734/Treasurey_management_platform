@@ -1,20 +1,13 @@
 "use client";
 
-import { BarChart3, CheckCircle2, FileText, Landmark, ReceiptText, ShieldCheck, TimerReset } from "lucide-react";
-import Link from "next/link";
-import { useState } from "react";
-import { CompactAnalyticsChart } from "./WorkspacePage";
+import { LiveDetailWorkspace } from "./LiveDetailWorkspace";
 
-type DetailKind = "transaction" | "budget" | "event";
-const detailCopy: Record<DetailKind, { eyebrow: string; title: string; description: string; amount: string; status: string; tabs: string[]; back: string; rows: Array<[string, string]> }> = {
-  transaction: { eyebrow: "Transaction workspace", title: "Inter-college travel", description: "Travel reimbursement · FLOW-2085", amount: "₹8,650", status: "Awaiting approval", tabs: ["Overview", "Ledger entries", "Approvals", "Documents", "Audit history"], back: "/transactions", rows: [["Created", "09 Aug 2026 · 08:40 IST"], ["Submitted", "09 Aug 2026 · 09:08 IST"], ["Budget impact", "Leadership Summit · Travel"], ["Treasury account", "Primary HDFC account"]] },
-  budget: { eyebrow: "Budget workspace", title: "August 2026 operating plan", description: "Monthly operating allocation · 01–31 August", amount: "₹2,30,000", status: "61% utilized", tabs: ["Overview", "Categories", "Transactions", "Adjustments", "Alerts", "Forecast"], back: "/budgets", rows: [["Allocated", "₹2,30,000"], ["Spent", "₹1,41,190"], ["Remaining", "₹88,810"], ["Owner", "Aditi Sharma · Treasurer"]] },
-  event: { eyebrow: "Event command center", title: "Leadership Summit 2026", description: "17 Aug 2026 · North Campus, New Delhi", amount: "₹25,400", status: "Projected surplus", tabs: ["Overview", "Budget", "Transactions", "Revenue", "Sponsors", "Reimbursements", "Documents", "Analytics"], back: "/events", rows: [["Event budget", "₹1,20,000"], ["Confirmed revenue", "₹90,000"], ["Committed sponsors", "₹1,50,000"], ["Financial owner", "Aditi Sharma · Treasurer"]] },
-};
-const chartData = [{ label: "May", primary: 28, secondary: 19 }, { label: "Jun", primary: 38, secondary: 24 }, { label: "Jul", primary: 45, secondary: 32 }, { label: "Aug", primary: 62, secondary: 41 }];
+type DetailKind = "transaction" | "budget" | "event" | "sponsorship";
 
+/**
+ * Compatibility entry point for older imports. Detail pages must always render
+ * persisted, tenant-scoped records rather than the former sample-data view.
+ */
 export function DetailWorkspace({ kind, id }: { kind: DetailKind; id: string }) {
-  const config = detailCopy[kind];
-  const [tab, setTab] = useState(config.tabs[0]);
-  return <main className="detail-workspace"><header className="detail-heading"><Link href={config.back}>← Back to {kind}s</Link><div><div><p className="eyebrow">{config.eyebrow} · {id}</p><h1>{config.title}</h1><p>{config.description}</p></div><div className="detail-amount"><strong>{config.amount}</strong><span className="status-badge pending">{config.status}</span></div></div></header><nav className="detail-tabs" aria-label="Detail sections">{config.tabs.map((item) => <button key={item} type="button" className={tab === item ? "active" : ""} onClick={() => setTab(item)}>{item}</button>)}</nav><section className="detail-grid"><article className="workspace-card detail-overview"><header><div><h2>{tab}</h2><p>Financial context and verified decision history</p></div><button className="quiet-button" type="button">Export</button></header><div className="detail-kpi-row">{config.rows.map(([label, value], index) => <div key={label}><span>{label}</span><strong>{value}</strong>{index === 1 ? <small className="positive">Within target</small> : null}</div>)}</div><div className="detail-chart"><CompactAnalyticsChart data={chartData} /></div></article><aside className="workspace-card detail-timeline"><header><h2>Timeline</h2><p>Permanent and policy-aware</p></header><ol><li><i><CheckCircle2 size={12} /></i><div><strong>{kind === "budget" ? "Plan approved" : kind === "event" ? "Event activated" : "Request created"}</strong><small>Financial owner added the complete context.</small><em>09 Aug · 08:40</em></div></li><li><i><ReceiptText size={12} /></i><div><strong>Evidence verified</strong><small>Documents are securely linked to the record.</small><em>09 Aug · 09:08</em></div></li><li><i className="current"><TimerReset size={12} /></i><div><strong>Next workflow action</strong><small>Awaiting the designated policy owner.</small><em>Now</em></div></li></ol></aside></section><section className="detail-bottom-grid"><article className="workspace-card detail-impact"><header><Landmark size={17} /><div><h2>Financial impact</h2><p>How this record affects the organization.</p></div></header><div><span><BarChart3 size={15} />Budget and category allocation</span><span><ReceiptText size={15} />Linked documents and receipts</span><span><ShieldCheck size={15} />Audit and approval history</span><span><FileText size={15} />Export-ready financial narrative</span></div></article><article className="workspace-card detail-notes"><header><h2>Decision notes</h2><p>Share context with the next reviewer.</p></header><textarea placeholder="Add a note to the shared financial record…" /><button type="button" className="button primary">Save note</button></article></section></main>;
+  return <LiveDetailWorkspace kind={kind} id={id} />;
 }

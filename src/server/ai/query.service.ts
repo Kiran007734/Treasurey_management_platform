@@ -18,5 +18,5 @@ export function queryTransactions(query: string, transactions: readonly ReportTr
 
 export function answerFinancialQuestion(query: string, results: readonly ReportTransaction[]) {
   const amount = results.reduce((sum, transaction) => sum + toMinorUnits(String(transaction.amount)), 0n);
-  return { answer: results.length ? "I found " + results.length + " tenant-scoped records totaling " + String(amount / 100n) + "." + String(amount % 100n).padStart(2, "0") + " INR." : "I could not find a matching tenant-scoped record.", confidence: results.length ? 0.82 : 0.38, resultIds: results.map((result) => result.id) };
+  return { answer: results.length ? "I found " + results.length + " tenant-scoped records totaling " + String(amount / 100n) + "." + String(amount % 100n).padStart(2, "0") + " INR." : "I could not find a matching tenant-scoped record.", resultIds: results.map((result) => result.id) };
 }

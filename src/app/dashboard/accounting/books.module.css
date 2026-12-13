@@ -1,0 +1,112 @@
+.books {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  min-width: 0;
+  font-size: 14px;
+}
+.books h1 {
+  font-size: 30px;
+  letter-spacing: -1px;
+  margin: 8px 0 22px;
+}
+.books h2 {
+  margin: 24px 0 12px;
+  font-size: 18px;
+}
+.books nav,
+.controls,
+.books form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  margin: 16px 0;
+}
+.books label,
+.books small {
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+.books button,
+.books input,
+.books select {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  padding: 10px 13px;
+  background: var(--surface);
+  font: inherit;
+  max-width: 100%;
+  color: inherit;
+}
+.books button {
+  cursor: pointer;
+  font-weight: 600;
+}
+.books button:hover,
+.books button[aria-pressed="true"],
+.books form button {
+  background: #066948;
+  color: white;
+}
+.books button:disabled {
+  opacity: 0.5;
+}
+.books article,
+.books details,
+.books p,
+.scroll {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 16px;
+  margin: 8px 0;
+}
+.books p[role="alert"] {
+  color: #a72929;
+  background: #fff4ec;
+}
+.books summary {
+  cursor: pointer;
+  line-height: 1.9;
+}
+.books b,
+.books a {
+  font-size: 12px;
+  color: #087056;
+  margin: 5px;
+}
+.books section {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 10px;
+}
+.books article {
+  text-transform: capitalize;
+}
+.books strong {
+  display: block;
+  font-size: 22px;
+  margin-top: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.scroll {
+  overflow: auto;
+}
+.books table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.books td,
+.books th {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  font-variant-numeric: tabular-nums;
+}
+.books td:nth-last-child(-n + 2),
+.books th:nth-last-child(-n + 2) {
+  text-align: right;
+  white-space: nowrap;
+}

@@ -2,6 +2,7 @@ import { type NextRequest } from "next/server";
 import { requireApiContext } from "@/server/api/guard";
 import { withDb } from "@/server/db/client";
 import { delegate } from "@/server/db/delegate";
+import { fail } from "@/server/api/response";
 
 export const dynamic = "force-dynamic";
 
@@ -12,7 +13,12 @@ async function unreadSnapshot(organizationId: string, userId: string) {
 }
 
 export async function GET(request: NextRequest) {
-  const context = await requireApiContext(request, { permission: "transactions:view" });
+  let context: Awaited<ReturnType<typeof requireApiContext>>;
+  try {
+    context = await requireApiContext(request, { permission: "notifications:view" });
+  } catch (error) {
+    return fail(error, 403);
+  }
   const encoder = new TextEncoder();
   let interval: ReturnType<typeof setInterval> | undefined;
   let closed = false;
